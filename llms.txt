@@ -1,0 +1,30 @@
+# Godot MCP
+
+> 209 AI-powered tools connecting Claude, Cursor, and AI assistants to the Godot 4 editor via the Model Context Protocol (MCP).
+
+## Overview
+
+Godot MCP is an MCP server that gives AI assistants real-time access to the Godot 4 editor through a WebSocket connection. The AI can create scenes, edit scripts, simulate player input, inspect running games, build 3D environments, set up physics, add particles, manage audio, and more — all from a single conversation.
+
+## Architecture
+
+AI Assistant <--stdio/MCP--> Node.js Server (TypeScript) <--WebSocket:6505--> Godot Editor Plugin (GDScript)
+
+The Godot plugin runs a WebSocket server inside the editor. The MCP server connects to it and translates MCP tool calls into editor commands. All mutations go through Godot's UndoRedo system.
+
+## Requirements
+
+- Godot 4.4+ (tested on 4.6)
+- Node.js 18+
+- Any MCP-compatible AI client (Claude Code, Claude Desktop, Cursor, VS Code + Cline, Windsurf)
+
+## Setup
+
+1. Copy addons/godot_mcp/ into your Godot project
+2. Enable plugin: Project > Project Settings > Plugins > Godot MCP
+3. Build MCP server: cd server && npm install && npm run build
+4. Add to .mcp.json: {"mcpServers": {"godot-mcp": {"command": "node", "args": ["/path/to/server/build/index.js"]}}}
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.

@@ -1,0 +1,5 @@
+node_modules/
+build/
+*.uid
+.DS_Store
+Thumbs.db
