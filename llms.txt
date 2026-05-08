@@ -1,30 +1,30 @@
 # Godot MCP
 
-> 209 AI-powered tools connecting Claude, Cursor, and AI assistants to the Godot 4 editor via the Model Context Protocol (MCP).
+> 通过 MCP 协议将 AI 助手连接到 Godot 4 编辑器，提供 209 个工具。
 
-## Overview
+## 概述
 
-Godot MCP is an MCP server that gives AI assistants real-time access to the Godot 4 editor through a WebSocket connection. The AI can create scenes, edit scripts, simulate player input, inspect running games, build 3D environments, set up physics, add particles, manage audio, and more — all from a single conversation.
+Godot MCP 是一个 MCP 服务器，通过 WebSocket 连接让 AI 助手实时访问 Godot 4 编辑器。AI 可以创建场景、编辑脚本、模拟玩家输入、检视运行中的游戏、构建 3D 环境、配置物理系统、添加粒子效果、管理音频等——全部在一次对话中完成。
 
-## Architecture
+## 架构
 
-AI Assistant <--stdio/MCP--> Node.js Server (TypeScript) <--WebSocket:6505--> Godot Editor Plugin (GDScript)
+AI 助手 <--stdio/MCP--> Node.js 服务器 <--WebSocket:6505--> Godot 编辑器插件
 
-The Godot plugin runs a WebSocket server inside the editor. The MCP server connects to it and translates MCP tool calls into editor commands. All mutations go through Godot's UndoRedo system.
+Godot 插件在编辑器内运行 WebSocket 服务器。MCP 服务器连接后，将 MCP 工具调用转换为编辑器命令。所有修改都通过 Godot 的 UndoRedo 系统执行。
 
-## Requirements
+## 环境要求
 
-- Godot 4.4+ (tested on 4.6)
+- Godot 4.4+（已测试 4.6）
 - Node.js 18+
-- Any MCP-compatible AI client (Claude Code, Claude Desktop, Cursor, VS Code + Cline, Windsurf)
+- 任意支持 MCP 的 AI 客户端（Claude Code、Cursor、VS Code + Cline、Windsurf 等）
 
-## Setup
+## 安装
 
-1. Copy addons/godot_mcp/ into your Godot project
-2. Enable plugin: Project > Project Settings > Plugins > Godot MCP
-3. Build MCP server: cd server && npm install && npm run build
-4. Add to .mcp.json: {"mcpServers": {"godot-mcp": {"command": "node", "args": ["/path/to/server/build/index.js"]}}}
+1. 将 addons/godot_mcp/ 复制到你的 Godot 项目
+2. 启用插件：项目 → 项目设置 → 插件 → Godot MCP
+3. 构建 MCP 服务器：cd server && npm install && npm run build
+4. 在 .mcp.json 中添加：{"mcpServers": {"godot-mcp": {"command": "node", "args": ["路径/server/build/index.js"]}}}
 
-## License
+## 许可
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - 详见 LICENSE 文件。
