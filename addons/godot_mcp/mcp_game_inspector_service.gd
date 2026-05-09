@@ -88,6 +88,8 @@ func _process(_delta: float) -> void:
 
 # ── Request handling ──────────────────────────────────────────────────────────
 
+var _current_seq: int = -1
+
 func _handle_request() -> void:
 	var file := FileAccess.open(REQUEST_PATH, FileAccess.READ)
 	if file == null:
@@ -100,6 +102,8 @@ func _handle_request() -> void:
 	if parsed == null or not parsed is Dictionary:
 		_write_response({"error": "Invalid request JSON"})
 		return
+
+	_current_seq = int(parsed.get("seq", -1))
 
 	# Abort any in-progress operation
 	_state = State.IDLE
@@ -1617,11 +1621,18 @@ func _reconstruct_event(data: Dictionary) -> InputEvent:
 
 func _write_response(data: Dictionary) -> void:
 	_pending_command = false
-	var json := JSON.stringify(data)
-	var file := FileAccess.open(RESPONSE_PATH, FileAccess.WRITE)
+	var response := data.duplicate()
+	response["seq"] = _current_seq
+	response["timestamp"] = Time.get_ticks_msec()
+	var json := JSON.stringify(response)
+
+	# Atomic write: write to .tmp first, then rename
+	var tmp_path := RESPONSE_PATH + ".tmp"
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file:
 		file.store_string(json)
 		file.close()
+		DirAccess.rename_absolute(tmp_path, RESPONSE_PATH)
 
 
 func _parse_bool(value: Variant, default: bool = false) -> bool:

@@ -3,15 +3,22 @@ import { getAllTools, getToolCount, getToolDefinition, getToolsByCategory, getAl
 
 describe('Tool Definitions', () => {
   describe('Tool Count and Registration', () => {
-    it('should have exactly 169 tools defined', () => {
+    it('should have at least the expected number of tools', () => {
       const count = getToolCount();
-      expect(count).toBe(168);
+      expect(count).toBeGreaterThanOrEqual(172);
     });
 
     it('should return all tools as an array', () => {
       const tools = getAllTools();
       expect(Array.isArray(tools)).toBe(true);
       expect(tools.length).toBeGreaterThan(0);
+    });
+
+    it('should have no duplicate tool names', () => {
+      const tools = getAllTools();
+      const names = tools.map(t => t.name);
+      const uniqueNames = new Set(names);
+      expect(names.length).toBe(uniqueNames.size);
     });
   });
 

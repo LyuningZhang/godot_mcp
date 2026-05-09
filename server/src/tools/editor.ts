@@ -109,4 +109,28 @@ export const editorTools = [
     }),
     category: 'editor',
   },
+  {
+    name: 'compare_screenshots',
+    description: '对比两张截图，返回差异',
+    inputSchema: z.object({
+      image_a: z.string().describe('截图A（路径或base64）'),
+      image_b: z.string().describe('截图B（路径或base64）'),
+      threshold: z.number().int().optional().default(10).describe('像素差异阈值（0-255）'),
+    }),
+    category: 'editor',
+  },
+  {
+    name: 'get_selected_nodes',
+    description: '获取编辑器中当前选中的节点列表',
+    inputSchema: z.object({}),
+    category: 'editor',
+  },
+  {
+    name: 'set_selected_nodes',
+    description: '设置编辑器中选中的节点',
+    inputSchema: z.object({
+      node_paths: z.array(z.string()).describe('节点路径列表'),
+    }),
+    category: 'editor',
+  },
 ];

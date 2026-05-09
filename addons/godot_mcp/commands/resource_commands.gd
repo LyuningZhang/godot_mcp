@@ -205,6 +205,9 @@ func _copy_resource(params: Dictionary) -> Dictionary:
 		return result2[1]
 	var destination: String = result2[0]
 
+	if source == destination:
+		return error_invalid_params("Source and destination are the same: %s" % source)
+
 	if not FileAccess.file_exists(source):
 		return error_not_found("Source file '%s'" % source)
 
@@ -261,6 +264,9 @@ func _move_resource(params: Dictionary) -> Dictionary:
 		return result2[1]
 	var destination: String = result2[0]
 
+	if source == destination:
+		return error_invalid_params("Source and destination are the same: %s" % source)
+
 	if not FileAccess.file_exists(source):
 		return error_not_found("Source file '%s'" % source)
 
@@ -275,12 +281,14 @@ func _move_resource(params: Dictionary) -> Dictionary:
 	if not DirAccess.dir_exists_absolute(dest_dir):
 		DirAccess.make_dir_recursive_absolute(dest_dir)
 
-	var err := DirAccess.copy_absolute(source, destination)
+	# Try rename first (atomic on same filesystem), fall back to copy+delete
+	var err := DirAccess.rename_absolute(source, destination)
 	if err != OK:
-		return error_internal("Failed to copy for move: %s" % error_string(err))
-
-	# Remove source
-	DirAccess.remove_absolute(source)
+		# Cross-filesystem move — fall back to copy+delete
+		err = DirAccess.copy_absolute(source, destination)
+		if err != OK:
+			return error_internal("Failed to move resource: %s" % error_string(err))
+		DirAccess.remove_absolute(source)
 
 	# Handle .import file
 	var import_source := source + ".import"
@@ -332,7 +340,7 @@ func _rename_resource(params: Dictionary) -> Dictionary:
 	if not ext.is_empty() and not new_name.get_extension() == ext:
 		new_path = new_path + "." + ext
 
-	return await _move_resource({"source": path, "destination": new_path})
+	return _move_resource({"source": path, "destination": new_path})
 
 
 ## Delete a resource file.

@@ -140,6 +140,14 @@ func send_message(text: String) -> void:
 		_send_to_port(p, text)
 
 
+func send_notification(method: String, params: Dictionary = {}) -> void:
+	## Send a JSON-RPC notification (no id, no response expected).
+	## Used for push events: dialog appeared, game crashed, state changed, etc.
+	var msg := JSON.stringify({"jsonrpc": "2.0", "method": method, "params": params})
+	for p in _peers:
+		_send_to_port(p, msg)
+
+
 ## Synchronous dispatch - parse JSON, handle ping/pong, queue command execution
 func _dispatch_message(text: String, source_port: int) -> void:
 	message_received.emit(text)

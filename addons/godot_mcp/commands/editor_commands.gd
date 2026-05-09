@@ -486,7 +486,16 @@ func _reload_project(params: Dictionary) -> Dictionary:
 	var ei := get_editor()
 	ei.get_resource_filesystem().scan()
 
-	return success({"reloaded": true, "message": "Filesystem rescanned."})
+	# Wait briefly for Godot to show "File modified externally" dialogs
+	await get_tree().create_timer(0.3).timeout
+
+	# Trigger immediate dialog dismissal
+	editor_plugin._auto_dismiss_dialogs()
+
+	return success({
+		"reloaded": true,
+		"message": "Filesystem rescanned. Blocking dialogs are auto-dismissed when detected."
+	})
 
 
 func _get_signals(params: Dictionary) -> Dictionary:

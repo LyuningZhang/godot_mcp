@@ -26,6 +26,7 @@ func get_commands() -> Dictionary:
 		"navigate_to": _navigate_to,
 		"move_to": _move_to,
 		"watch_signals": _watch_signals,
+		"wait_for_game_event": _wait_for_game_event,
 		"play_animation": _play_animation,
 		"pause_animation": _pause_animation,
 		"stop_animation": _stop_animation,
@@ -309,34 +310,116 @@ func _watch_signals(params: Dictionary) -> Dictionary:
 	return await _send_game_command("watch_signals", cmd_params, timeout_sec)
 
 
+func _wait_for_game_event(params: Dictionary) -> Dictionary:
+	## Block until a game event occurs: error, stopped, or paused.
+	## Use after play_scene to detect runtime errors without polling.
+	var timeout: float = float(params.get("timeout", 30.0))
+	var events: Array = params.get("events", ["error", "stopped"])
+	var ei := get_editor()
+
+	if not ei.is_playing_scene():
+		return success({"event": "stopped", "message": "No scene is currently playing"})
+
+	var elapsed := 0.0
+	var prev_paused := false
+
+	while elapsed < timeout:
+		await get_tree().create_timer(0.2).timeout
+		elapsed += 0.2
+
+		# Check if game stopped
+		if not ei.is_playing_scene():
+			var errors := editor_plugin._collect_debugger_errors()
+			return success({
+				"event": "stopped",
+				"errors": errors,
+				"elapsed": snappedf(elapsed, 0.1),
+			})
+
+		# Check debugger pause state
+		var continue_btn := editor_plugin._find_debugger_continue_button(
+			EditorInterface.get_base_control())
+		var is_paused := continue_btn != null and continue_btn.visible and not continue_btn.disabled
+
+		if is_paused and not prev_paused:
+			prev_paused = true
+			if "error" in events or "paused" in events:
+				var errors := editor_plugin._collect_debugger_errors()
+				return success({
+					"event": "error" if errors.size() > 0 else "paused",
+					"errors": errors,
+					"elapsed": snappedf(elapsed, 0.1),
+				})
+
+		prev_paused = is_paused
+
+	return success({
+		"event": "timeout",
+		"game_still_running": ei.is_playing_scene(),
+		"elapsed": timeout,
+	})
+
+
 # ── IPC Helper ────────────────────────────────────────────────────────────────
+
+var _ipc_seq: int = 0
 
 func _send_game_command(command: String, params: Dictionary, timeout_sec: float = 5.0) -> Dictionary:
 	var ei := get_editor()
 	if not ei.is_playing_scene():
 		return error(-32000, "No scene is currently playing", {"suggestion": "Use play_scene first"})
 
+	_ipc_seq += 1
+	var seq := _ipc_seq
+
 	var user_dir := get_game_user_dir()
 	var request_path := user_dir + "/mcp_game_request"
 	var response_path := user_dir + "/mcp_game_response"
+	var request_tmp := request_path + ".tmp"
 
 	# Clean stale response
 	if FileAccess.file_exists(response_path):
 		DirAccess.remove_absolute(response_path)
 
-	# Write request
-	var request_data := JSON.stringify({"command": command, "params": params})
-	var req := FileAccess.open(request_path, FileAccess.WRITE)
+	# Atomic write: write to .tmp first, then rename
+	var request_data := JSON.stringify({
+		"command": command,
+		"params": params,
+		"seq": seq,
+		"timestamp": Time.get_ticks_msec(),
+	})
+	var req := FileAccess.open(request_tmp, FileAccess.WRITE)
 	if req == null:
 		return error_internal("Could not create game request file")
 	req.store_string(request_data)
 	req.close()
+	DirAccess.rename_absolute(request_tmp, request_path)
 
-	# Poll for response
+	# Poll for response (match by seq to avoid cross-command confusion)
 	var attempts := int(timeout_sec / 0.1)
 	while attempts > 0:
 		await get_tree().create_timer(0.1).timeout
 		if FileAccess.file_exists(response_path):
+			# Verify the response is for THIS request
+			var file := FileAccess.open(response_path, FileAccess.READ)
+			if file:
+				var text := file.get_as_text()
+				file.close()
+				var parsed = JSON.parse_string(text)
+				if parsed is Dictionary and parsed.get("seq", -1) == seq:
+					DirAccess.remove_absolute(response_path)
+					if parsed.has("error"):
+						var err_data: Variant = parsed["error"]
+						var err_msg: String
+						if err_data is Dictionary and err_data.has("message"):
+							err_msg = str(err_data["message"])
+							if err_data.has("code"):
+								return error(int(err_data.get("code", -32000)), err_msg)
+						else:
+							err_msg = str(err_data)
+						return error(-32000, err_msg)
+					return success(parsed)
+				# Not for this seq — keep waiting
 			break
 		# Check if game is still running
 		if not ei.is_playing_scene():
@@ -349,10 +432,19 @@ func _send_game_command(command: String, params: Dictionary, timeout_sec: float 
 		# Try to auto-resume the debugger (runtime error may have paused the game)
 		if ei.is_playing_scene():
 			_try_debugger_continue()
-			# Give the game a chance to recover and write a response
 			for _retry in 20:
 				await get_tree().create_timer(0.1).timeout
 				if FileAccess.file_exists(response_path):
+					var file := FileAccess.open(response_path, FileAccess.READ)
+					if file:
+						var text := file.get_as_text()
+						file.close()
+						var parsed = JSON.parse_string(text)
+						if parsed is Dictionary and parsed.get("seq", -1) == seq:
+							DirAccess.remove_absolute(response_path)
+							if parsed.has("error"):
+								return error(-32000, str(parsed["error"]))
+							return success(parsed)
 					break
 
 	if not FileAccess.file_exists(response_path):
@@ -362,31 +454,7 @@ func _send_game_command(command: String, params: Dictionary, timeout_sec: float 
 			"suggestion": "Ensure the game is running and MCPGameInspector autoload is active",
 		})
 
-	# Read response
-	var file := FileAccess.open(response_path, FileAccess.READ)
-	if file == null:
-		return error_internal("Could not read game response file")
-	var text := file.get_as_text()
-	file.close()
-	DirAccess.remove_absolute(response_path)
-
-	var parsed = JSON.parse_string(text)
-	if parsed == null or not parsed is Dictionary:
-		return error_internal("Invalid response JSON from game")
-
-	if parsed.has("error"):
-		var err_data: Variant = parsed["error"]
-		# If error is a dictionary with message, extract it; otherwise stringify
-		var err_msg: String
-		if err_data is Dictionary and err_data.has("message"):
-			err_msg = str(err_data["message"])
-			if err_data.has("code"):
-				return error(int(err_data.get("code", -32000)), err_msg)
-		else:
-			err_msg = str(err_data)
-		return error(-32000, err_msg)
-
-	return success(parsed)
+	return error_internal("Unexpected IPC state")
 
 
 ## Press the debugger "Continue" button to resume a paused game process.

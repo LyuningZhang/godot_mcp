@@ -81,4 +81,12 @@ export const inputTools = [
     }),
     category: 'input',
   },
+  {
+    name: 'remove_input_action',
+    description: '移除InputMap动作',
+    inputSchema: z.object({
+      action: z.string().describe('动作名'),
+    }),
+    category: 'input',
+  },
 ];

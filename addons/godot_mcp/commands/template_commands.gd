@@ -56,6 +56,8 @@ func _create_player_scene_2d(params: Dictionary) -> Dictionary:
 			shape = CapsuleShape2D.new()
 			shape.radius = float(params.get("radius", 16.0))
 			shape.height = float(params.get("height", 40.0))
+		_:
+			return error_invalid_params("Unknown shape_type: '%s'. Available: circle, rectangle, capsule" % shape_type)
 	collision.shape = shape
 	root.add_child(collision)
 	collision.owner = root
@@ -121,6 +123,8 @@ func _create_player_scene_3d(params: Dictionary) -> Dictionary:
 			var sphere := SphereMesh.new()
 			sphere.radius = float(params.get("radius", 0.5))
 			mesh.mesh = sphere
+		_:
+			return error_invalid_params("Unknown mesh_type: '%s'. Available: capsule, box, sphere" % mesh_type)
 	root.add_child(mesh)
 	mesh.owner = root
 

@@ -66,6 +66,26 @@ export class GodotWebSocketServer {
   private commandHandler: ((method: string, params: Record<string, unknown>) => Promise<unknown>) | null = null;
   private requestTimeout: number = 30000; // 30 seconds default
   private requestIdCounter: number = 0; // Counter for generating unique request IDs
+  private logEmitter: ((level: string, data: string) => void) | null = null;
+  private notificationHandler: ((method: string, params: Record<string, unknown>) => void) | null = null;
+
+  /** Long-running operations that need extended timeouts (ms) */
+  private static readonly LONG_OPERATION_TIMEOUTS: Record<string, number> = {
+    play_scene: 60000,
+    move_to: 45000,
+    navigate_to: 30000,
+    capture_frames: 45000,
+    monitor_properties: 45000,
+    watch_signals: 45000,
+    start_recording: 120000,
+    replay_recording: 120000,
+    execute_game_script: 20000,
+    execute_editor_script: 20000,
+    export_project: 120000,
+    bake_navigation_mesh: 60000,
+    wait_for_game_event: 60000,
+    wait_for_node: 30000,
+  };
 
   /**
    * Set the command handler for processing JSON-RPC methods
@@ -79,6 +99,33 @@ export class GodotWebSocketServer {
    */
   setRequestTimeout(ms: number): void {
     this.requestTimeout = ms;
+  }
+
+  /**
+   * Set the log emitter for forwarding Godot notifications as MCP log messages
+   */
+  setLogEmitter(emitter: (level: string, data: string) => void): void {
+    this.logEmitter = emitter;
+  }
+
+  /**
+   * Set the notification handler for Godot push events
+   */
+  setNotificationHandler(handler: (method: string, params: Record<string, unknown>) => void): void {
+    this.notificationHandler = handler;
+  }
+
+  /**
+   * Emit a log message via MCP logging (if emitter is set)
+   */
+  private emitLog(level: string, data: string): void {
+    if (this.logEmitter) {
+      try {
+        this.logEmitter(level, `[Godot MCP] ${data}`);
+      } catch {
+        // Don't let log failures break the WebSocket handling
+      }
+    }
   }
 
   /**
@@ -194,6 +241,17 @@ export class GodotWebSocketServer {
 
     this.connections.set(ws, state);
 
+    // If there were pending requests from a disconnected session, fail them
+    if (this.pendingRequests.size > 0) {
+      this.emitLog('warning',
+        `New Godot connection established. ${this.pendingRequests.size} pending requests from previous session are now stale.`);
+      for (const [id, pending] of this.pendingRequests) {
+        clearTimeout(pending.timeout);
+        pending.reject(new Error('Godot reconnected — previous request was lost'));
+      }
+      this.pendingRequests.clear();
+    }
+
     console.error(`[MCP WebSocket] New connection from Godot plugin (total: ${this.connections.size})`);
 
     ws.on('message', (data: Buffer) => {
@@ -245,19 +303,67 @@ export class GodotWebSocketServer {
         return;
       }
 
+      // Check if this is a notification FROM Godot (has method, no id)
+      if (isRequest(parsed) && (parsed.id === null || parsed.id === undefined)) {
+        this.handleNotificationFromGodot(parsed);
+        return;
+      }
+
       // Check if this is a response (has result or error)
       if (!isRequest(parsed) && parsed.id !== null && parsed.id !== undefined) {
         this.handleResponseFromGodot(parsed);
         return;
       }
 
-      // This is a request FROM Godot (has method field)
+      // This is a request FROM Godot (has method AND id)
       if (isRequest(parsed)) {
         this.handleRequestFromGodot(ws, parsed);
         return;
       }
     } catch (error) {
       console.error(`[MCP WebSocket] Message handling error:`, error);
+    }
+  }
+
+  /**
+   * Handle notification from Godot plugin (push events: dialog, errors, state changes)
+   * JSON-RPC notifications have method but no id, and expect no response.
+   */
+  private handleNotificationFromGodot(notification: JsonRpcRequest): void {
+    const { method, params } = notification;
+    const safeParams = params ?? {};
+
+    // Map common Godot notifications to log levels
+    switch (method) {
+      case 'editor.dialog_appeared':
+        this.emitLog('warning', `Editor dialog: ${safeParams.title || 'unknown'} — ${safeParams.text || ''}`);
+        break;
+      case 'editor.dialog_dismissed':
+        this.emitLog('info', `Dismissed dialog: ${safeParams.title || 'unknown'}`);
+        break;
+      case 'game.error_occurred':
+        this.emitLog('error', `Runtime error(s): ${JSON.stringify(safeParams.errors || safeParams)}`);
+        break;
+      case 'game.resumed':
+        this.emitLog('info', 'Debugger resumed — game continuing');
+        break;
+      case 'game.stopped':
+        this.emitLog('info', 'Game stopped');
+        break;
+      case 'editor.state_changed':
+        this.emitLog('debug', `Editor state: ${safeParams.previous || '?'} → ${safeParams.current || '?'}`);
+        break;
+      default:
+        this.emitLog('debug', `Godot notification: ${method} ${JSON.stringify(safeParams)}`);
+    }
+
+    // Forward to custom notification handler if set
+    if (this.notificationHandler) {
+      try {
+        this.notificationHandler(method, safeParams);
+      } catch {
+        // Don't let notification handler failures break the server
+      }
     }
   }
 
@@ -337,12 +443,15 @@ export class GodotWebSocketServer {
       params,
     });
 
+    // Use adaptive timeout for long-running operations
+    const timeoutMs = GodotWebSocketServer.LONG_OPERATION_TIMEOUTS[method] ?? this.requestTimeout;
+
     // Create promise for response
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
         this.pendingRequests.delete(requestId);
-        reject(new Error(`Request timeout for method ${method}`));
-      }, this.requestTimeout);
+        reject(new Error(`Request timeout for method ${method} (${timeoutMs}ms)`));
+      }, timeoutMs);
 
       this.pendingRequests.set(requestId, {
         id,

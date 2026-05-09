@@ -57,6 +57,9 @@ func _register_commands() -> void:
 
 	print("[MCP] Registered %d commands" % _command_handlers.size())
 
+	# Export tool registry to file for server-side verification
+	_write_tool_registry()
+
 
 func execute(method: String, params: Dictionary) -> Dictionary:
 	if not _command_handlers.has(method):
@@ -122,3 +125,16 @@ func _save_tool_config() -> void:
 	for method: String in _disabled_tools:
 		cfg.set_value("disabled_tools", method, true)
 	cfg.save(TOOL_CONFIG_PATH)
+
+
+func _write_tool_registry() -> void:
+	var registry := {
+		"total": _command_handlers.size(),
+		"methods": _command_handlers.keys(),
+		"disabled": _disabled_tools.keys(),
+	}
+	var path := "user://mcp_tool_registry.json"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(registry, "\t"))
+		file.close()

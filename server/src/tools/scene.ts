@@ -88,10 +88,11 @@ export const sceneTools = [
   },
   {
     name: 'play_scene',
-    description: '运行场景（播放游戏）',
+    description: '运行场景（播放游戏）。设置 watch_errors=true 可在启动后自动检测崩溃',
     inputSchema: z.object({
       mode: z.enum(['main', 'current']).or(z.string()).optional().default('main')
         .describe('运行模式: "main"=主场景, "current"=当前编辑场景, 或指定场景路径'),
+      watch_errors: z.boolean().optional().default(false).describe('启动后等待1秒检测启动崩溃'),
     }),
     category: 'scene',
   },

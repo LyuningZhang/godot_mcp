@@ -176,6 +176,7 @@ func _add_scene_instance(params: Dictionary) -> Dictionary:
 
 func _play_scene(params: Dictionary) -> Dictionary:
 	var mode: String = optional_string(params, "mode", "main")  # "main", "current", or path
+	var watch: bool = optional_bool(params, "watch_errors", false)
 	var ei := get_editor()
 
 	match mode:
@@ -188,6 +189,18 @@ func _play_scene(params: Dictionary) -> Dictionary:
 			if not FileAccess.file_exists(mode):
 				return error_not_found("Scene file '%s'" % mode)
 			ei.play_custom_scene(mode)
+
+	if watch:
+		# Wait for game to initialize, then check for startup crashes
+		await get_tree().create_timer(1.0).timeout
+		if not ei.is_playing_scene():
+			var errors := editor_plugin._collect_debugger_errors()
+			return success({
+				"playing": false,
+				"crashed_on_start": true,
+				"errors": errors,
+			})
+		return success({"playing": true, "startup_ok": true, "mode": mode})
 
 	return success({"playing": true, "mode": mode})
 

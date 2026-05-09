@@ -76,19 +76,26 @@ func _tilemap_set_cell(params: Dictionary) -> Dictionary:
 	if tilemap == null:
 		return error_not_found("TileMapLayer", "Use tilemap_get_layers to find available layers, or create one first")
 
-	var x: int = int(params.get("x", 0))
-	var y: int = int(params.get("y", 0))
+	var cell := Vector2i(int(params.get("x", 0)), int(params.get("y", 0)))
 	var source_id: int = int(params.get("source_id", 0))
-	var atlas_x: int = int(params.get("atlas_x", 0))
-	var atlas_y: int = int(params.get("atlas_y", 0))
+	var atlas_coords := Vector2i(int(params.get("atlas_x", 0)), int(params.get("atlas_y", 0)))
 	var alternative: int = int(params.get("alternative", 0))
 
-	tilemap.set_cell(Vector2i(x, y), source_id, Vector2i(atlas_x, atlas_y), alternative)
+	# Capture old value for undo
+	var old_source := tilemap.get_cell_source_id(cell)
+	var old_atlas := tilemap.get_cell_atlas_coords(cell)
+	var old_alt := tilemap.get_cell_alternative_tile(cell)
+
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Set tile cell (%d, %d)" % [cell.x, cell.y])
+	undo_redo.add_do_method(tilemap, "set_cell", cell, source_id, atlas_coords, alternative)
+	undo_redo.add_undo_method(tilemap, "set_cell", cell, old_source, old_atlas, old_alt)
+	undo_redo.commit_action()
 
 	return success({
-		"x": x, "y": y,
+		"x": cell.x, "y": cell.y,
 		"source_id": source_id,
-		"atlas_coords": [atlas_x, atlas_y],
+		"atlas_coords": [atlas_coords.x, atlas_coords.y],
 		"layer_path": _resolve_path(tilemap),
 	})
 
@@ -107,11 +114,25 @@ func _tilemap_fill_rect(params: Dictionary) -> Dictionary:
 	var atlas_y: int = int(params.get("atlas_y", 0))
 	var alternative: int = int(params.get("alternative", 0))
 
-	var count := 0
+	# Save old cell data for undo
+	var old_cells: Array[Dictionary] = []
 	for cx in range(mini(x1, x2), maxi(x1, x2) + 1):
 		for cy in range(mini(y1, y2), maxi(y1, y2) + 1):
-			tilemap.set_cell(Vector2i(cx, cy), source_id, Vector2i(atlas_x, atlas_y), alternative)
-			count += 1
+			var coord := Vector2i(cx, cy)
+			old_cells.append({
+				"coord": coord,
+				"source_id": tilemap.get_cell_source_id(coord),
+				"atlas_coords": tilemap.get_cell_atlas_coords(coord),
+				"alternative": tilemap.get_cell_alternative_tile(coord),
+			})
+
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Fill tile rect (%d,%d)-(%d,%d)" % [x1, y1, x2, y2])
+	for i in range(old_cells.size()):
+		var oc := old_cells[i]
+		undo_redo.add_do_method(tilemap, "set_cell", oc["coord"], source_id, Vector2i(atlas_x, atlas_y), alternative)
+		undo_redo.add_undo_method(tilemap, "set_cell", oc["coord"], oc["source_id"], oc["atlas_coords"], oc["alternative"])
+	undo_redo.commit_action()
 
 	return success({
 		"filled": count,
@@ -148,7 +169,23 @@ func _tilemap_clear(params: Dictionary) -> Dictionary:
 	if tilemap == null:
 		return error_not_found("TileMapLayer", "Use tilemap_get_layers to find available layers, or create one first")
 
-	tilemap.clear()
+	# Save all used cells for undo
+	var old_cells: Array[Dictionary] = []
+	for coord in tilemap.get_used_cells():
+		old_cells.append({
+			"coord": coord,
+			"source_id": tilemap.get_cell_source_id(coord),
+			"atlas_coords": tilemap.get_cell_atlas_coords(coord),
+			"alternative": tilemap.get_cell_alternative_tile(coord),
+		})
+
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Clear tilemap layer")
+	undo_redo.add_do_method(tilemap, "clear")
+	for oc in old_cells:
+		undo_redo.add_undo_method(tilemap, "set_cell", oc["coord"], oc["source_id"], oc["atlas_coords"], oc["alternative"])
+	undo_redo.commit_action()
+
 	return success({
 		"cleared": true,
 		"layer_path": _resolve_path(tilemap),
@@ -175,7 +212,7 @@ func _tilemap_get_info(params: Dictionary) -> Dictionary:
 
 	return success({
 		"layer_path": _resolve_path(tilemap),
-		"used_cells": tilemap.get_used_cells().size(),
+		"used_cells": tilemap.get_used_cells_count(),
 		"tile_set_sources": sources,
 		"tile_size": [tile_set.tile_size.x, tile_set.tile_size.y] if tile_set else [0, 0],
 	})
@@ -216,7 +253,7 @@ func _tilemap_get_layers(params: Dictionary) -> Dictionary:
 			var info: Dictionary = {
 				"name": layer.name,
 				"path": _resolve_path(layer),
-				"cell_count": layer.get_used_cells().size(),
+				"cell_count": layer.get_used_cells_count(),
 			}
 			layers.append(info)
 		for child in current.get_children():
@@ -245,5 +282,5 @@ func _tilemap_set_layer(params: Dictionary) -> Dictionary:
 	return success({
 		"layer_path": layer_path,
 		"name": node.name,
-		"cell_count": (node as TileMapLayer).get_used_cells().size(),
+		"cell_count": (node as TileMapLayer).get_used_cells_count(),
 	})

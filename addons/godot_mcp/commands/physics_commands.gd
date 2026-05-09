@@ -598,7 +598,7 @@ func _setup_physics_body(params: Dictionary) -> Dictionary:
 		return error_invalid_params("Node '%s' (%s) is not a recognized physics body type. Supported: CharacterBody2D/3D, RigidBody2D/3D, StaticBody2D/3D, AnimatableBody2D/3D" % [node_path, node.get_class()])
 
 	if applied.is_empty():
-		undo_redo.commit_action()
+		# Discard empty undo action — nothing was changed
 		return error_invalid_params("No valid properties provided for %s" % node.get_class())
 
 	undo_redo.commit_action()

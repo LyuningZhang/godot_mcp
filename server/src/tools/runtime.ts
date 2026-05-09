@@ -188,4 +188,13 @@ export const runtimeTools = [
     }),
     category: 'runtime',
   },
+  {
+    name: 'wait_for_game_event',
+    description: '等待游戏事件：错误、停止、暂停。用于 play_scene 后监控游戏状态',
+    inputSchema: z.object({
+      timeout: z.number().optional().default(30.0).describe('超时秒数'),
+      events: z.array(z.string()).optional().describe('要等待的事件类型: error, stopped, paused'),
+    }),
+    category: 'runtime',
+  },
 ];

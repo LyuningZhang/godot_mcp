@@ -17,7 +17,7 @@ const _MCP_TEMP_FILES: Array[String] = [
 var websocket_server: Node
 var command_router: Node
 var status_panel: Control
-var auto_dismiss_dialogs: bool = false
+var auto_dismiss_dialogs: bool = true
 
 func _enter_tree() -> void:
 	# Create command router
@@ -96,6 +96,11 @@ func _remove_autoloads() -> void:
 var _dialog_check_timer: float = 0.0
 const _DIALOG_CHECK_INTERVAL: float = 0.5  # Check every 0.5 seconds
 
+# Debugger pause detection — push runtime errors to MCP server
+var _debugger_check_timer: float = 0.0
+var _debugger_was_paused: bool = false
+var _cached_debugger: WeakRef = null
+
 func _process(delta: float) -> void:
 	# Check if game inspector requested debugger continue
 	var flag_path := OS.get_user_data_dir() + "/mcp_debugger_continue"
@@ -109,6 +114,84 @@ func _process(delta: float) -> void:
 		if _dialog_check_timer >= _DIALOG_CHECK_INTERVAL:
 			_dialog_check_timer = 0.0
 			_auto_dismiss_dialogs()
+
+	# Periodically check for debugger pause (runtime errors)
+	_debugger_check_timer += delta
+	if _debugger_check_timer >= 1.0:
+		_debugger_check_timer = 0.0
+		_check_debugger_pause()
+
+
+func _check_debugger_pause() -> void:
+	var continue_btn := _find_debugger_continue_button(EditorInterface.get_base_control())
+	var is_paused := continue_btn != null and continue_btn.visible and not continue_btn.disabled
+
+	if is_paused and not _debugger_was_paused:
+		# Debugger just paused — collect errors and push notification
+		var errors := _collect_debugger_errors()
+		if websocket_server:
+			websocket_server.send_notification("game.error_occurred", {
+				"errors": errors,
+				"state": "paused",
+			})
+	elif not is_paused and _debugger_was_paused:
+		# Debugger resumed
+		if websocket_server:
+			websocket_server.send_notification("game.resumed", {})
+
+	_debugger_was_paused = is_paused
+
+
+func _get_debugger() -> Node:
+	if _cached_debugger != null:
+		var cached := _cached_debugger.get_ref()
+		if cached != null and is_instance_valid(cached):
+			return cached
+
+	var base := EditorInterface.get_base_control()
+	var queue: Array[Node] = [base]
+	while not queue.is_empty():
+		var node := queue.pop_front()
+		if node.get_class() == "ScriptEditorDebugger":
+			_cached_debugger = weakref(node)
+			return node
+		for child in node.get_children():
+			queue.append(child)
+	return null
+
+
+func _collect_debugger_errors() -> Array:
+	var errors: Array = []
+	var debugger := _get_debugger()
+	if debugger == null:
+		return errors
+
+	for child in debugger.get_children():
+		if child is TabContainer:
+			for tab_idx in (child as TabContainer).get_tab_count():
+				var tab := (child as TabContainer).get_tab_control(tab_idx)
+				if tab is VBoxContainer and tab.name.begins_with("Errors"):
+					for vchild in tab.get_children():
+						if vchild is Tree:
+							var root_item := (vchild as Tree).get_root()
+							if root_item:
+								var item := root_item.get_first_child()
+								while item:
+									var entry := {
+										"error": item.get_text(0).strip_edges(),
+										"source": item.get_text(1).strip_edges(),
+									}
+									var sub_items: Array = []
+									var sub := item.get_first_child()
+									while sub:
+										sub_items.append(sub.get_text(0).strip_edges())
+										sub = sub.get_next()
+									if not sub_items.is_empty():
+										entry["stack"] = sub_items
+									errors.append(entry)
+									item = item.get_next()
+						break
+	return errors
 
 
 func _try_debugger_continue() -> void:
@@ -153,8 +236,19 @@ func _find_and_dismiss_dialogs(node: Node) -> void:
 		# Get dialog title/text for logging
 		var title := dialog.title
 		var text := dialog.dialog_text
+		# Notify server that a dialog appeared
+		if websocket_server:
+			websocket_server.send_notification("editor.dialog_appeared", {
+				"title": title,
+				"text": text,
+			})
 		# Accept the dialog (presses OK / confirms)
 		dialog.get_ok_button().emit_signal("pressed")
+		if websocket_server:
+			websocket_server.send_notification("editor.dialog_dismissed", {
+				"title": title,
+				"text": text,
+			})
 		push_warning("[MCP] Auto-dismissed editor dialog: '%s' — %s" % [title, text])
 		return  # One dialog per check cycle to avoid side effects
 

@@ -151,6 +151,8 @@ func _duplicate_node(params: Dictionary) -> Dictionary:
 		new_name = str(node.name) + "_copy"
 
 	var dup := node.duplicate()
+	if dup == null:
+		return error_internal("Failed to duplicate node '%s' — may be in an invalid state" % node_path)
 	dup.name = new_name
 	var parent := node.get_parent()
 
@@ -455,33 +457,23 @@ func _set_anchor_preset(params: Dictionary) -> Dictionary:
 	var keep_offsets: bool = optional_bool(params, "keep_offsets", false)
 
 	var undo_redo := get_undo_redo()
-	undo_redo.create_action("MCP: Set anchor preset on %s" % node.name)
+	var preset_mode := Control.PRESET_MODE_KEEP_SIZE if keep_offsets else Control.PRESET_MODE_MINSIZE
 
-	# Store old values
+	# Store old values before any mutation
 	var old_anchors := [control.anchor_left, control.anchor_top, control.anchor_right, control.anchor_bottom]
 	var old_offsets := [control.offset_left, control.offset_top, control.offset_right, control.offset_bottom]
 
-	control.set_anchors_and_offsets_preset(presets[preset_name],
-		Control.PRESET_MODE_KEEP_SIZE if keep_offsets else Control.PRESET_MODE_MINSIZE)
-
-	undo_redo.add_do_property(control, "anchor_left", control.anchor_left)
-	undo_redo.add_do_property(control, "anchor_top", control.anchor_top)
-	undo_redo.add_do_property(control, "anchor_right", control.anchor_right)
-	undo_redo.add_do_property(control, "anchor_bottom", control.anchor_bottom)
-	undo_redo.add_do_property(control, "offset_left", control.offset_left)
-	undo_redo.add_do_property(control, "offset_top", control.offset_top)
-	undo_redo.add_do_property(control, "offset_right", control.offset_right)
-	undo_redo.add_do_property(control, "offset_bottom", control.offset_bottom)
-
-	undo_redo.add_undo_property(control, "anchor_left", old_anchors[0])
-	undo_redo.add_undo_property(control, "anchor_top", old_anchors[1])
-	undo_redo.add_undo_property(control, "anchor_right", old_anchors[2])
-	undo_redo.add_undo_property(control, "anchor_bottom", old_anchors[3])
-	undo_redo.add_undo_property(control, "offset_left", old_offsets[0])
-	undo_redo.add_undo_property(control, "offset_top", old_offsets[1])
-	undo_redo.add_undo_property(control, "offset_right", old_offsets[2])
-	undo_redo.add_undo_property(control, "offset_bottom", old_offsets[3])
-
+	undo_redo.create_action("MCP: Set anchor preset on %s" % node.name)
+	undo_redo.add_do_method(control, "set_anchors_and_offsets_preset", presets[preset_name], preset_mode)
+	# Undo: restore old anchor and offset values
+	undo_redo.add_undo_method(control, "set_anchor", 0, old_anchors[0], false, false)
+	undo_redo.add_undo_method(control, "set_anchor", 1, old_anchors[1], false, false)
+	undo_redo.add_undo_method(control, "set_anchor", 2, old_anchors[2], false, false)
+	undo_redo.add_undo_method(control, "set_anchor", 3, old_anchors[3], false, false)
+	undo_redo.add_undo_method(control, "set_offset", 0, old_offsets[0])
+	undo_redo.add_undo_method(control, "set_offset", 1, old_offsets[1])
+	undo_redo.add_undo_method(control, "set_offset", 2, old_offsets[2])
+	undo_redo.add_undo_method(control, "set_offset", 3, old_offsets[3])
 	undo_redo.commit_action()
 
 	return success({"node_path": str(root.get_path_to(control)), "preset": preset_name})
@@ -555,7 +547,12 @@ func _connect_signal(params: Dictionary) -> Dictionary:
 	if source.is_connected(signal_name, Callable(target, method_name)):
 		return success({"already_connected": true, "signal": signal_name})
 
-	source.connect(signal_name, Callable(target, method_name))
+	var cb := Callable(target, method_name)
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Connect %s.%s → %s.%s" % [source.name, signal_name, target.name, method_name])
+	undo_redo.add_do_method(source, "connect", signal_name, cb)
+	undo_redo.add_undo_method(source, "disconnect", signal_name, cb)
+	undo_redo.commit_action()
 
 	return success({
 		"source": str(root.get_path_to(source)),
@@ -600,9 +597,14 @@ func _disconnect_signal(params: Dictionary) -> Dictionary:
 		return error_not_found("Target node '%s'" % target_path)
 
 	if not source.is_connected(signal_name, Callable(target, method_name)):
-		return success({"was_connected": false})
+		return success({"was_connected": false, "signal": signal_name})
 
-	source.disconnect(signal_name, Callable(target, method_name))
+	var cb := Callable(target, method_name)
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Disconnect %s.%s → %s.%s" % [source.name, signal_name, target.name, method_name])
+	undo_redo.add_do_method(source, "disconnect", signal_name, cb)
+	undo_redo.add_undo_method(source, "connect", signal_name, cb)
+	undo_redo.commit_action()
 
 	return success({
 		"source": str(root.get_path_to(source)),

@@ -36,6 +36,20 @@ export class GodotMcpServer {
     const port = await this.wsServer.findAvailablePort('mcp');
     console.error(`[MCP] WebSocket server started on port ${port}`);
 
+    // Set up log emitter so Godot notifications become MCP log messages
+    this.wsServer.setLogEmitter(async (level, data) => {
+      try {
+        await this.mcpServer.sendLoggingMessage({
+          level: level as 'debug' | 'info' | 'notice' | 'warning' | 'error' | 'critical' | 'alert' | 'emergency',
+          data,
+          logger: 'godot-mcp',
+        });
+      } catch {
+        // MCP transport might not be ready yet, fall back to stderr
+        console.error(`[MCP Log] ${level}: ${data}`);
+      }
+    });
+
     // Set up command handler for requests FROM Godot
     this.wsServer.setCommandHandler(async (method, _params) => {
       // Handle requests from Godot (execute_editor_script results, etc.)

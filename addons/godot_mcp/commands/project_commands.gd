@@ -129,6 +129,10 @@ func _search_recursive(path: String, query: String, file_type: String, matches: 
 		var full_path := path.path_join(file_name)
 
 		if dir.current_is_dir():
+			# Skip addons and engine metadata to match _search_in_files behavior
+			if file_name == "addons" or file_name == ".godot":
+				file_name = dir.get_next()
+				continue
 			_search_recursive(full_path, query, file_type, matches, max_results)
 		else:
 			# Check file type filter
@@ -247,7 +251,7 @@ func _project_path_to_uid(params: Dictionary) -> Dictionary:
 	return success({"path": path, "uid": uid_str})
 
 
-const _TEXT_EXTENSIONS: PackedStringArray = ["gd", "tscn", "tres", "cfg", "godot", "gdshader", "md", "txt", "json"]
+const _TEXT_EXTENSIONS: PackedStringArray = ["gd", "tscn", "tres", "cfg", "godot", "gdshader", "md", "txt", "json", "xml", "yaml", "yml", "csv", "html", "css", "jsonc", "ini", "toml"]
 
 func _search_in_files(params: Dictionary) -> Dictionary:
 	var result := require_string(params, "query")

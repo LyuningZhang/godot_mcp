@@ -89,12 +89,20 @@ func _create_animation_tree(params: Dictionary) -> Dictionary:
 	var state_machine := AnimationNodeStateMachine.new()
 	tree.tree_root = state_machine
 
-	# Link to AnimationPlayer if provided
+	# Link to AnimationPlayer if provided and validate the path
 	if not anim_player_path.is_empty():
+		var target := find_node_by_path(anim_player_path)
+		if target == null or not (target is AnimationPlayer or target is AnimationMixer):
+			return error_invalid_params("anim_player path does not point to an AnimationPlayer: '%s'" % anim_player_path)
 		tree.anim_player = NodePath(anim_player_path)
 
-	parent.add_child(tree, true)
-	tree.owner = root
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Create AnimationTree '%s'" % tree_name)
+	undo_redo.add_do_method(parent, "add_child", tree, true)
+	undo_redo.add_do_method(tree, "set_owner", root)
+	undo_redo.add_do_reference(tree)
+	undo_redo.add_undo_method(parent, "remove_child", tree)
+	undo_redo.commit_action()
 
 	return success({
 		"name": tree.name,

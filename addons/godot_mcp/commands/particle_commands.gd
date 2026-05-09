@@ -121,8 +121,13 @@ func _create_particles(params: Dictionary) -> Dictionary:
 		p.process_material = mat
 		particles_node = p
 
-	parent.add_child(particles_node, true)
-	particles_node.owner = root
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Create %s '%s'" % ["GPUParticles3D" if is_3d else "GPUParticles2D", node_name])
+	undo_redo.add_do_method(parent, "add_child", particles_node, true)
+	undo_redo.add_do_method(particles_node, "set_owner", root)
+	undo_redo.add_do_reference(particles_node)
+	undo_redo.add_undo_method(parent, "remove_child", particles_node)
+	undo_redo.commit_action()
 
 	return success({
 		"name": particles_node.name,
@@ -272,8 +277,13 @@ func _create_cpu_particles(params: Dictionary) -> Dictionary:
 						else:
 							cpu_node.set("emission_box_extents", Vector2(float(ext.get("x", 1)), float(ext.get("y", 1))))
 
-	parent.add_child(particles_node, true)
-	particles_node.owner = root
+	var undo_redo := get_undo_redo()
+	undo_redo.create_action("MCP: Create CPUParticles '%s'" % node_name)
+	undo_redo.add_do_method(parent, "add_child", particles_node, true)
+	undo_redo.add_do_method(particles_node, "set_owner", root)
+	undo_redo.add_do_reference(particles_node)
+	undo_redo.add_undo_method(parent, "remove_child", particles_node)
+	undo_redo.commit_action()
 
 	return success({
 		"name": particles_node.name,

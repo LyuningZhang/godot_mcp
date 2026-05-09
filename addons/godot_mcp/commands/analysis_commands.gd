@@ -160,6 +160,8 @@ func _analyze_scene_complexity(params: Dictionary) -> Dictionary:
 		if packed == null:
 			return error_internal("Failed to load scene: %s" % scene_path)
 		root = packed.instantiate()
+		if root == null:
+			return error_internal("Failed to instantiate scene: %s (possibly corrupt)" % scene_path)
 
 	var total_nodes := 0
 	var max_depth := 0
