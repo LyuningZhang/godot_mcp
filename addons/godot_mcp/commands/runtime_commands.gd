@@ -329,7 +329,7 @@ func _wait_for_game_event(params: Dictionary) -> Dictionary:
 
 		# Check if game stopped
 		if not ei.is_playing_scene():
-			var errors := editor_plugin._collect_debugger_errors()
+			var errors: Array = editor_plugin._collect_debugger_errors()
 			return success({
 				"event": "stopped",
 				"errors": errors,
@@ -337,14 +337,14 @@ func _wait_for_game_event(params: Dictionary) -> Dictionary:
 			})
 
 		# Check debugger pause state
-		var continue_btn := editor_plugin._find_debugger_continue_button(
+		var continue_btn = editor_plugin._find_debugger_continue_button(
 			EditorInterface.get_base_control())
-		var is_paused := continue_btn != null and continue_btn.visible and not continue_btn.disabled
+		var is_paused: bool = continue_btn != null and continue_btn.visible and not continue_btn.disabled
 
 		if is_paused and not prev_paused:
 			prev_paused = true
 			if "error" in events or "paused" in events:
-				var errors := editor_plugin._collect_debugger_errors()
+				var errors: Array = editor_plugin._collect_debugger_errors()
 				return success({
 					"event": "error" if errors.size() > 0 else "paused",
 					"errors": errors,

@@ -95,7 +95,7 @@ func execute(method: String, params: Dictionary) -> Dictionary:
 
 	# Schema validation
 	if _schema_validator:
-		var validation := _schema_validator.validate(method, params)
+		var validation: Dictionary = _schema_validator.validate(method, params)
 		if not validation.valid:
 			var messages: Array = validation.errors
 			push_warning("[MCP] Schema validation warnings for '%s': %s" % [method, str(messages)])

@@ -105,34 +105,34 @@ func _setup_collision(params: Dictionary) -> Dictionary:
 				# ConvexPolygonShape2D — expects "points" as array of [x,y] pairs
 				shape = ConvexPolygonShape2D.new()
 				var points_data: Array = params.get("points", [])
-				var pool: PackedVector2Array = PackedVector2Array()
+				var pool2d := PackedVector2Array()
 				for p: Variant in points_data:
 					if p is Array and p.size() >= 2:
-						pool.append(Vector2(float(p[0]), float(p[1])))
-				if pool.size() >= 3:
-					shape.points = pool
+						pool2d.append(Vector2(float(p[0]), float(p[1])))
+				if pool2d.size() >= 3:
+					shape.points = pool2d
 			_:
 				return error_invalid_params("Unknown 2D shape: '%s'. Available: rectangle, circle, capsule, segment, custom" % shape_name)
 
-		var collision_node := CollisionShape2D.new()
-		collision_node.shape = shape
-		collision_node.name = child_name
+		var collision_node_2d := CollisionShape2D.new()
+		collision_node_2d.shape = shape
+		collision_node_2d.name = child_name
 
 		var disabled: bool = optional_bool(params, "disabled", false)
-		collision_node.disabled = disabled
+		collision_node_2d.disabled = disabled
 		var one_way: bool = optional_bool(params, "one_way_collision", false)
-		collision_node.one_way_collision = one_way
+		collision_node_2d.one_way_collision = one_way
 
-		var undo_redo := get_undo_redo()
-		undo_redo.create_action("MCP: Add CollisionShape2D to %s" % node.name)
-		undo_redo.add_do_method(node, "add_child", collision_node)
-		undo_redo.add_do_method(collision_node, "set_owner", root)
-		undo_redo.add_do_reference(collision_node)
-		undo_redo.add_undo_method(node, "remove_child", collision_node)
-		undo_redo.commit_action()
+		var undo_redo_2d := get_undo_redo()
+		undo_redo_2d.create_action("MCP: Add CollisionShape2D to %s" % node.name)
+		undo_redo_2d.add_do_method(node, "add_child", collision_node_2d)
+		undo_redo_2d.add_do_method(collision_node_2d, "set_owner", root)
+		undo_redo_2d.add_do_reference(collision_node_2d)
+		undo_redo_2d.add_undo_method(node, "remove_child", collision_node_2d)
+		undo_redo_2d.commit_action()
 
 		return success({
-			"node_path": str(root.get_path_to(collision_node)),
+			"node_path": str(root.get_path_to(collision_node_2d)),
 			"shape_type": shape.get_class(),
 			"dimension": "2D",
 		})
@@ -160,32 +160,32 @@ func _setup_collision(params: Dictionary) -> Dictionary:
 			"convex", "custom":
 				shape = ConvexPolygonShape3D.new()
 				var points_data: Array = params.get("points", [])
-				var pool: PackedVector3Array = PackedVector3Array()
+				var pool3d := PackedVector3Array()
 				for p: Variant in points_data:
 					if p is Array and p.size() >= 3:
-						pool.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
-				if pool.size() >= 4:
-					shape.points = pool
+						pool3d.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
+				if pool3d.size() >= 4:
+					shape.points = pool3d
 			_:
 				return error_invalid_params("Unknown 3D shape: '%s'. Available: box, sphere, capsule, cylinder, convex" % shape_name)
 
-		var collision_node := CollisionShape3D.new()
-		collision_node.shape = shape
-		collision_node.name = child_name
+		var collision_node_3d := CollisionShape3D.new()
+		collision_node_3d.shape = shape
+		collision_node_3d.name = child_name
 
-		var disabled: bool = optional_bool(params, "disabled", false)
-		collision_node.disabled = disabled
+		var disabled3d: bool = optional_bool(params, "disabled", false)
+		collision_node_3d.disabled = disabled3d
 
-		var undo_redo := get_undo_redo()
-		undo_redo.create_action("MCP: Add CollisionShape3D to %s" % node.name)
-		undo_redo.add_do_method(node, "add_child", collision_node)
-		undo_redo.add_do_method(collision_node, "set_owner", root)
-		undo_redo.add_do_reference(collision_node)
-		undo_redo.add_undo_method(node, "remove_child", collision_node)
-		undo_redo.commit_action()
+		var undo_redo_3d := get_undo_redo()
+		undo_redo_3d.create_action("MCP: Add CollisionShape3D to %s" % node.name)
+		undo_redo_3d.add_do_method(node, "add_child", collision_node_3d)
+		undo_redo_3d.add_do_method(collision_node_3d, "set_owner", root)
+		undo_redo_3d.add_do_reference(collision_node_3d)
+		undo_redo_3d.add_undo_method(node, "remove_child", collision_node_3d)
+		undo_redo_3d.commit_action()
 
 		return success({
-			"node_path": str(root.get_path_to(collision_node)),
+			"node_path": str(root.get_path_to(collision_node_3d)),
 			"shape_type": shape.get_class(),
 			"dimension": "3D",
 		})
@@ -844,7 +844,7 @@ func _edit_collision_shape(params: Dictionary) -> Dictionary:
 					var w: float = float(params.get("width", old_size.x))
 					var h: float = float(params.get("height", old_size.y))
 					if params.has("size"):
-						var size_val: Variant = PropertyParser.parse(params["size"])
+						var size_val: Variant = PropertyParser.parse_value(params["size"])
 						if size_val is Vector2:
 							w = size_val.x
 							h = size_val.y
@@ -883,7 +883,7 @@ func _edit_collision_shape(params: Dictionary) -> Dictionary:
 					var sy: float = float(params.get("height", old_size.y))
 					var sz: float = float(params.get("depth", old_size.z))
 					if params.has("size"):
-						var size_val: Variant = PropertyParser.parse(params["size"])
+						var size_val: Variant = PropertyParser.parse_value(params["size"])
 						if size_val is Vector3:
 							sx = size_val.x
 							sy = size_val.y
@@ -1035,64 +1035,64 @@ func _add_collision_polygon(params: Dictionary) -> Dictionary:
 		dim = "2d"
 
 	if dim == "2d":
-		var node := CollisionPolygon2D.new()
-		node.name = name_str
-		var poly: PackedVector2Array = []
+		var node2d := CollisionPolygon2D.new()
+		node2d.name = name_str
+		var poly2d := PackedVector2Array()
 		for p in points:
 			if p is Array and p.size() >= 2:
-				poly.append(Vector2(float(p[0]), float(p[1])))
+				poly2d.append(Vector2(float(p[0]), float(p[1])))
 			elif p is Dictionary:
-				poly.append(Vector2(float(p.get("x", 0)), float(p.get("y", 0))))
-		if poly.size() >= 3:
-			node.polygon = poly
+				poly2d.append(Vector2(float(p.get("x", 0)), float(p.get("y", 0))))
+		if poly2d.size() >= 3:
+			node2d.polygon = poly2d
 		if params.has("position"):
-			node.position = PropertyParser.parse_value(params["position"], TYPE_VECTOR2)
+			node2d.position = PropertyParser.parse_value(params["position"], TYPE_VECTOR2)
 		var disabled: bool = optional_bool(params, "disabled", false)
-		node.disabled = disabled
+		node2d.disabled = disabled
 		var one_way: bool = optional_bool(params, "one_way_collision", false)
-		node.one_way_collision = one_way
+		node2d.one_way_collision = one_way
 
 		var undo_redo := get_undo_redo()
 		undo_redo.create_action("MCP: Add CollisionPolygon2D to %s" % parent.name)
-		undo_redo.add_do_method(parent, "add_child", node)
-		undo_redo.add_do_method(node, "set_owner", root)
-		undo_redo.add_do_reference(node)
-		undo_redo.add_undo_method(parent, "remove_child", node)
+		undo_redo.add_do_method(parent, "add_child", node2d)
+		undo_redo.add_do_method(node2d, "set_owner", root)
+		undo_redo.add_do_reference(node2d)
+		undo_redo.add_undo_method(parent, "remove_child", node2d)
 		undo_redo.commit_action()
 
 		return success({
-			"node_path": str(root.get_path_to(node)),
+			"node_path": str(root.get_path_to(node2d)),
 			"type": "CollisionPolygon2D",
 			"dimension": "2D",
-			"points": poly.size(),
+			"points": poly2d.size(),
 		})
 
-	var node := CollisionPolygon3D.new()
-	node.name = name_str
-	var poly: PackedVector3Array = []
+	var node3d := CollisionPolygon3D.new()
+	node3d.name = name_str
+	var poly3d := PackedVector3Array()
 	for p in points:
 		if p is Array and p.size() >= 3:
-			poly.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
+			poly3d.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
 		elif p is Dictionary:
-			poly.append(Vector3(float(p.get("x", 0)), float(p.get("y", 0)), float(p.get("z", 0))))
-	if poly.size() >= 3:
-		node.polygon = poly
+			poly3d.append(Vector3(float(p.get("x", 0)), float(p.get("y", 0)), float(p.get("z", 0))))
+	if poly3d.size() >= 3:
+		node3d.set("polygon", poly3d)
 	if params.has("position"):
-		node.position = PropertyParser.parse_value(params["position"], TYPE_VECTOR3)
+		node3d.position = PropertyParser.parse_value(params["position"], TYPE_VECTOR3)
 	var disabled3d: bool = optional_bool(params, "disabled", false)
-	node.disabled = disabled3d
+	node3d.disabled = disabled3d
 
 	var undo_redo3d := get_undo_redo()
 	undo_redo3d.create_action("MCP: Add CollisionPolygon3D to %s" % parent.name)
-	undo_redo3d.add_do_method(parent, "add_child", node)
-	undo_redo3d.add_do_method(node, "set_owner", root)
-	undo_redo3d.add_do_reference(node)
-	undo_redo3d.add_undo_method(parent, "remove_child", node)
+	undo_redo3d.add_do_method(parent, "add_child", node3d)
+	undo_redo3d.add_do_method(node3d, "set_owner", root)
+	undo_redo3d.add_do_reference(node3d)
+	undo_redo3d.add_undo_method(parent, "remove_child", node3d)
 	undo_redo3d.commit_action()
 
 	return success({
-		"node_path": str(root.get_path_to(node)),
+		"node_path": str(root.get_path_to(node3d)),
 		"type": "CollisionPolygon3D",
 		"dimension": "3D",
-		"points": poly.size(),
+		"points": poly3d.size(),
 	})

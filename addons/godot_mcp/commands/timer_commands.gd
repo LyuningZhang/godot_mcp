@@ -246,7 +246,7 @@ func _parse_trans_type(value: Variant) -> int:
 	if value is int:
 		return value
 	if value is String:
-		var s := value.to_lower().strip_edges()
+		var s: String = value.to_lower().strip_edges()
 		match s:
 			"linear": return Tween.TRANS_LINEAR
 			"sine": return Tween.TRANS_SINE
@@ -268,7 +268,7 @@ func _parse_ease_type(value: Variant) -> int:
 	if value is int:
 		return value
 	if value is String:
-		var s := value.to_lower().strip_edges()
+		var s: String = value.to_lower().strip_edges()
 		match s:
 			"in": return Tween.EASE_IN
 			"out": return Tween.EASE_OUT

@@ -813,7 +813,7 @@ func _set_skeleton_polygon_polygon(params: Dictionary) -> Dictionary:
 	if node.get_class() != "SkeletonPolygon2D":
 		return error_invalid_params("Node '%s' is %s, not SkeletonPolygon2D" % [node_path, node.get_class()])
 
-	var old_polygon: PackedVector2Array = node.get("polygon")
+	var old_polygon: Variant = node.get("polygon")
 
 	var polygon := PackedVector2Array()
 	for p: Variant in polygon_data:

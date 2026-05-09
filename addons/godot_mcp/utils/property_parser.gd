@@ -234,13 +234,15 @@ static func serialize_value(value: Variant) -> Variant:
 				result_arr.append(serialize_value(item))
 			return result_arr
 		TYPE_PACKED_VECTOR2_ARRAY:
-			var arr: PackedVector2Array = value
 			var result_p2: Array = []
-			for v: Vector2 in arr:
-				result_p2.append({"x": v.x, "y": v.y})
+			if value is PackedVector2Array:
+				for v: Vector2 in value:
+					result_p2.append({"x": v.x, "y": v.y})
 			return result_p2
 		TYPE_PACKED_VECTOR3_ARRAY:
-			var arr: PackedVector3Array = value
+			var arr: PackedVector3Array = PackedVector3Array()
+			if value is PackedVector3Array:
+				arr = value
 			var result_p3: Array = []
 			for v: Vector3 in arr:
 				result_p3.append({"x": v.x, "y": v.y, "z": v.z})

@@ -135,7 +135,7 @@ func _tilemap_fill_rect(params: Dictionary) -> Dictionary:
 	undo_redo.commit_action()
 
 	return success({
-		"filled": count,
+		"filled": old_cells.size(),
 		"rect": [x1, y1, x2, y2],
 		"layer_path": _resolve_path(tilemap),
 	})

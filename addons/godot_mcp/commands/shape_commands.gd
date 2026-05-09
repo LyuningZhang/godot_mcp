@@ -45,7 +45,7 @@ func _add_line2d(params: Dictionary) -> Dictionary:
 	# Optional points
 	if params.has("points") and params["points"] is Array:
 		var points: Array = params["points"]
-		var point_array: PackedVector2Array = []
+		var point_array: PackedVector2Array = PackedVector2Array()
 		for pt: Variant in points:
 			if pt is Dictionary:
 				point_array.append(Vector2(float(pt.get("x", 0)), float(pt.get("y", 0))))
@@ -99,7 +99,7 @@ func _set_line2d_points(params: Dictionary) -> Dictionary:
 		return error_invalid_params("'points' array is required")
 
 	var points: Array = params["points"]
-	var point_array: PackedVector2Array = []
+	var point_array: PackedVector2Array = PackedVector2Array()
 	for pt: Variant in points:
 		if pt is Dictionary:
 			point_array.append(Vector2(float(pt.get("x", 0)), float(pt.get("y", 0))))
@@ -142,7 +142,7 @@ func _add_polygon2d(params: Dictionary) -> Dictionary:
 	# Optional points
 	if params.has("points") and params["points"] is Array:
 		var points: Array = params["points"]
-		var point_array: PackedVector2Array = []
+		var point_array: PackedVector2Array = PackedVector2Array()
 		for pt: Variant in points:
 			if pt is Dictionary:
 				point_array.append(Vector2(float(pt.get("x", 0)), float(pt.get("y", 0))))
@@ -195,7 +195,7 @@ func _set_polygon2d_points(params: Dictionary) -> Dictionary:
 		return error_invalid_params("'points' array is required")
 
 	var points: Array = params["points"]
-	var point_array: PackedVector2Array = []
+	var point_array: PackedVector2Array = PackedVector2Array()
 	for pt: Variant in points:
 		if pt is Dictionary:
 			point_array.append(Vector2(float(pt.get("x", 0)), float(pt.get("y", 0))))

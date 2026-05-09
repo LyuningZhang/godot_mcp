@@ -194,7 +194,7 @@ func _play_scene(params: Dictionary) -> Dictionary:
 		# Wait for game to initialize, then check for startup crashes
 		await get_tree().create_timer(1.0).timeout
 		if not ei.is_playing_scene():
-			var errors := editor_plugin._collect_debugger_errors()
+			var errors: Array = editor_plugin._collect_debugger_errors()
 			return success({
 				"playing": false,
 				"crashed_on_start": true,
