@@ -10,15 +10,15 @@ import { getAllTools, getToolDefinition } from '../src/tools/index.js';
  */
 describe('Godot MCP Pro Integration', () => {
   describe('MCP Server Startup', () => {
-    it('should register all 168 tools on startup', async () => {
+    it('should register all tools on startup', async () => {
       const tools = getAllTools();
-      expect(tools.length).toBe(168);
+      expect(tools.length).toBe(216);
     });
 
     it('should have tools in all expected categories', async () => {
       const tools = getAllTools();
       const categories = new Set(tools.map(t => t.category));
-      expect(categories.size).toBe(24);
+      expect(categories.size).toBe(29);
     });
   });
 

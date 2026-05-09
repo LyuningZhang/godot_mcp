@@ -41,7 +41,7 @@ export interface ToolDefinition {
 }
 
 /**
- * Get all tool definitions (192 tools total)
+ * Get all tool definitions (216 tools total)
  */
 export function getAllTools(): ToolDefinition[] {
   return [

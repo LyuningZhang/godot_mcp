@@ -93,7 +93,7 @@ export class GodotMcpServer {
     const tools = getAllTools();
 
     for (const tool of tools) {
-      // Convert Zod schema to raw shape for MCP SDK
+      // Extract raw Zod shape — MCP SDK expects Record<string, ZodTypeAny>
       const schemaShape = this.extractSchemaShape(tool.inputSchema);
 
       this.mcpServer.tool(
@@ -110,17 +110,39 @@ export class GodotMcpServer {
   }
 
   /**
-   * Extract raw schema shape from Zod schema
+   * Extract raw Zod shape from a Zod schema.
+   * Handles: z.object() → returns .shape(), z.ZodEffects → unwrap and recurse,
+   * z.ZodDefault/z.ZodOptional → unwrap inner, others → empty object.
+   * Individual properties retain their types (z.union, z.enum, z.record, etc.)
+   * so the MCP SDK can generate accurate JSON Schema for validation.
    */
   private extractSchemaShape(schema: unknown): Record<string, unknown> {
-    // For z.object(), extract the shape
-    if (schema && typeof schema === 'object' && '_def' in schema) {
-      const def = (schema as any)._def;
-      if (def.shape) {
-        return def.shape();
-      }
+    if (!schema || typeof schema !== 'object') {
+      return {};
     }
-    // Return empty object for schemas without shape
+
+    const s = schema as Record<string, any>;
+    const def = s._def;
+
+    if (!def) {
+      return {};
+    }
+
+    // z.object() → return the shape directly
+    if (def.shape) {
+      return def.shape();
+    }
+
+    // z.ZodEffects (refine, transform, pipe) → unwrap inner schema
+    if (def.schema) {
+      return this.extractSchemaShape(def.schema);
+    }
+
+    // z.ZodDefault, z.ZodOptional → unwrap inner type
+    if (def.innerType) {
+      return this.extractSchemaShape(def.innerType);
+    }
+
     return {};
   }
 
@@ -132,6 +154,18 @@ export class GodotMcpServer {
     params: Record<string, unknown>
   ): Promise<{ content: Array<{ type: 'text'; text: string }> }> {
     try {
+      // Verify this server instance is in MCP mode (not CLI)
+      if (this.wsServer.getPortMode() !== 'mcp') {
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              error: { code: -32603, message: 'This server is in CLI mode, not MCP mode' },
+            }),
+          }],
+        };
+      }
+
       // Check if Godot is connected
       if (!this.wsServer.hasConnections()) {
         return {

@@ -1,4 +1,4 @@
-@tool
+﻿@tool
 extends "res://addons/godot_mcp/commands/base_command.gd"
 
 ## Editor-side commands for runtime game inspection.
@@ -363,8 +363,18 @@ func _wait_for_game_event(params: Dictionary) -> Dictionary:
 # ── IPC Helper ────────────────────────────────────────────────────────────────
 
 var _ipc_seq: int = 0
+var _ipc_busy: bool = false  # Mutex: serialize IPC requests to avoid file races
 
 func _send_game_command(command: String, params: Dictionary, timeout_sec: float = 5.0) -> Dictionary:
+	# Guard: only one IPC request in flight at a time
+	while _ipc_busy:
+		await get_tree().create_timer(0.05).timeout
+	_ipc_busy = true
+	var result := await _send_game_command_internal(command, params, timeout_sec)
+	_ipc_busy = false
+	return result
+
+func _send_game_command_internal(command: String, params: Dictionary, timeout_sec: float = 5.0) -> Dictionary:
 	var ei := get_editor()
 	if not ei.is_playing_scene():
 		return error(-32000, "No scene is currently playing", {"suggestion": "Use play_scene first"})

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Testing & QA Tools (6 tools)
+ * Testing & QA Tools (5 tools)
  */
 export const testTools = [
   {
@@ -36,16 +36,6 @@ export const testTools = [
       text: z.string().describe('期望文本'),
       partial: z.boolean().optional().default(true).describe('部分匹配'),
       case_sensitive: z.boolean().optional().default(false).describe('大小写敏感'),
-    }),
-    category: 'test',
-  },
-  {
-    name: 'compare_screenshots',
-    description: '对比两张截图',
-    inputSchema: z.object({
-      image_a: z.string().describe('图片A路径'),
-      image_b: z.string().describe('图片B路径'),
-      threshold: z.number().int().optional().default(10).describe('差异阈值'),
     }),
     category: 'test',
   },

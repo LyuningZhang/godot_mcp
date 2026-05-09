@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Runtime Tools (19 tools)
+ * Runtime Tools (25 tools)
  * Based on addons/godot_mcp/commands/runtime_commands.gd
  */
 export const runtimeTools = [
@@ -194,6 +194,49 @@ export const runtimeTools = [
     inputSchema: z.object({
       timeout: z.number().optional().default(30.0).describe('超时秒数'),
       events: z.array(z.string()).optional().describe('要等待的事件类型: error, stopped, paused'),
+    }),
+    category: 'runtime',
+  },
+  {
+    name: 'play_animation',
+    description: '播放AnimationPlayer动画',
+    inputSchema: z.object({
+      node_path: z.string().describe('AnimationPlayer节点路径'),
+      animation: z.string().optional().describe('动画名称，不指定则播放第一个'),
+    }),
+    category: 'runtime',
+  },
+  {
+    name: 'pause_animation',
+    description: '暂停AnimationPlayer动画',
+    inputSchema: z.object({
+      node_path: z.string().describe('AnimationPlayer节点路径'),
+    }),
+    category: 'runtime',
+  },
+  {
+    name: 'stop_animation',
+    description: '停止AnimationPlayer动画',
+    inputSchema: z.object({
+      node_path: z.string().describe('AnimationPlayer节点路径'),
+    }),
+    category: 'runtime',
+  },
+  {
+    name: 'seek_animation',
+    description: '跳转动画到指定时间',
+    inputSchema: z.object({
+      node_path: z.string().describe('AnimationPlayer节点路径'),
+      time: z.number().optional().default(0.0).describe('目标时间（秒）'),
+      animation: z.string().optional().describe('动画名称，不指定则使用当前动画'),
+    }),
+    category: 'runtime',
+  },
+  {
+    name: 'get_audio_player_status',
+    description: '获取运行时音频播放器的播放状态',
+    inputSchema: z.object({
+      node_path: z.string().describe('AudioStreamPlayer/2D/3D节点路径'),
     }),
     category: 'runtime',
   },

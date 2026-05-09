@@ -60,6 +60,7 @@ interface PendingRequest {
 export class GodotWebSocketServer {
   private server: WebSocketServer | null = null;
   private port: number = 0;
+  private portMode: PortMode = 'mcp';
   private connections: Map<WebSocket, ConnectionState> = new Map();
   private pendingRequests: Map<string, PendingRequest> = new Map();
   private heartbeatTimer: NodeJS.Timeout | null = null;
@@ -132,6 +133,7 @@ export class GodotWebSocketServer {
    * Find an available port in the specified range
    */
   async findAvailablePort(mode: PortMode): Promise<number> {
+    this.portMode = mode;
     const start = mode === 'mcp' ? PORT_CONFIG.MCP_PORT_START : PORT_CONFIG.CLI_PORT_START;
     const end = mode === 'mcp' ? PORT_CONFIG.MCP_PORT_END : PORT_CONFIG.CLI_PORT_END;
 
@@ -214,6 +216,13 @@ export class GodotWebSocketServer {
   }
 
   /**
+   * Get the current port mode ('mcp' or 'cli')
+   */
+  getPortMode(): PortMode {
+    return this.portMode;
+  }
+
+  /**
    * Get connection count
    */
   getConnectionCount(): number {
@@ -241,15 +250,12 @@ export class GodotWebSocketServer {
 
     this.connections.set(ws, state);
 
-    // If there were pending requests from a disconnected session, fail them
+    // If there were pending requests from a disconnected session, log a warning
+    // but let them time out naturally — the new Godot connection can keep serving
+    // fresh requests while stale ones get proper timeout errors.
     if (this.pendingRequests.size > 0) {
       this.emitLog('warning',
-        `New Godot connection established. ${this.pendingRequests.size} pending requests from previous session are now stale.`);
-      for (const [id, pending] of this.pendingRequests) {
-        clearTimeout(pending.timeout);
-        pending.reject(new Error('Godot reconnected — previous request was lost'));
-      }
-      this.pendingRequests.clear();
+        `Godot reconnected with ${this.pendingRequests.size} pending requests from previous session. These will time out naturally.`);
     }
 
     console.error(`[MCP WebSocket] New connection from Godot plugin (total: ${this.connections.size})`);
@@ -460,7 +466,9 @@ export class GodotWebSocketServer {
         timeout,
       });
 
-      // Broadcast to all connected clients
+      // Send to all connected clients on this port (all share the same mode)
+      // Each server instance serves exactly one port mode (mcp or cli),
+      // so there is no cross-mode contamination.
       for (const [ws] of this.connections) {
         ws.send(request);
       }

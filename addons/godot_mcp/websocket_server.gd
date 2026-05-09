@@ -2,9 +2,9 @@
 extends Node
 
 ## Multi-connection WebSocket client.
-## Connects to multiple Node.js MCP server instances on ports 6505-6514.
+## Connects to multiple Node.js MCP server instances on ports 6505-6509.
 ## Each Claude Code session gets its own port; Godot talks to all of them.
-## Ports 6505-6509: MCP servers (stdio), 6510-6514: CLI tool connections.
+## Ports 6510-6514 are reserved for CLI tool connections (handled separately).
 
 signal client_connected()
 signal client_disconnected()
@@ -15,7 +15,7 @@ signal command_completed(method: String, success: bool, response: String, source
 var command_router: Node
 
 const BASE_PORT := 6505
-const MAX_PORT := 6514
+const MAX_PORT := 6509
 const RECONNECT_INTERVAL := 3.0
 const BUFFER_SIZE := 16 * 1024 * 1024  # 16MB
 
