@@ -25,6 +25,8 @@ var _connected: Dictionary = {}  # port -> bool
 var _timers: Dictionary = {}  # port -> float (reconnect countdown)
 var _connect_times: Dictionary = {}  # port -> float (elapsed seconds since connect)
 var _running: bool = false
+var _auth_token: String = ""
+var _authenticated: Dictionary = {}  # port -> bool
 
 
 func start_server() -> void:
@@ -44,8 +46,13 @@ func stop_server() -> void:
 			ws.close(1000, "Plugin shutting down")
 	_peers.clear()
 	_connected.clear()
+	_authenticated.clear()
 	_timers.clear()
 	print("[MCP] WebSocket client stopped")
+
+
+func set_auth_token(token: String) -> void:
+	_auth_token = token
 
 
 func get_client_count() -> int:
@@ -79,6 +86,23 @@ func _try_connect(p: int) -> void:
 		_peers[p] = null
 
 
+func _send_auth(p: int) -> void:
+	if _auth_token.is_empty():
+		_authenticated[p] = true
+		return
+
+	var ws: WebSocketPeer = _peers.get(p)
+	if ws == null:
+		return
+	var msg := JSON.stringify({
+		"jsonrpc": "2.0",
+		"id": "auth_%d" % p,
+		"method": "auth",
+		"params": {"token": _auth_token}
+	})
+	ws.send_text(msg)
+
+
 func _process(delta: float) -> void:
 	if not _running:
 		return
@@ -103,7 +127,9 @@ func _process(delta: float) -> void:
 					_connected[p] = true
 					_connect_times[p] = 0.0
 					_timers[p] = 0.0
+					_authenticated[p] = false
 					print_verbose("[MCP] Connected on port %d" % p)
+					_send_auth(p)
 					client_connected.emit()
 				else:
 					_connect_times[p] = _connect_times.get(p, 0.0) + delta
@@ -135,8 +161,10 @@ func _send_to_port(p: int, text: String) -> void:
 
 
 func send_message(text: String) -> void:
-	# Broadcast to all connected peers
+	# Broadcast to all connected authenticated peers
 	for p in _peers:
+		if not _auth_token.is_empty() and not _authenticated.get(p, false):
+			continue
 		_send_to_port(p, text)
 
 
@@ -164,6 +192,20 @@ func _dispatch_message(text: String, source_port: int) -> void:
 		return
 
 	var msg_dict: Dictionary = msg
+
+	# Handle auth responses
+	var msg_id: Variant = msg_dict.get("id")
+	if msg_id is String and (msg_id as String).begins_with("auth_"):
+		var port_str := (msg_id as String).replace("auth_", "")
+		var port := port_str.to_int()
+		if msg_dict.has("result"):
+			_authenticated[port] = true
+			print_verbose("[MCP] Authenticated on port %d" % port)
+		elif msg_dict.has("error"):
+			push_error("[MCP] Auth failed on port %d: %s" % [port, str(msg_dict["error"])])
+			_peers[port] = null
+			_connected[port] = false
+		return
 
 	if msg_dict.get("method") == "ping":
 		_send_to_port(source_port, JSON.stringify({"jsonrpc": "2.0", "method": "pong", "params": {}}))

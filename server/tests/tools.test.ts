@@ -5,7 +5,7 @@ describe('Tool Definitions', () => {
   describe('Tool Count and Registration', () => {
     it('should have at least the expected number of tools', () => {
       const count = getToolCount();
-      expect(count).toBeGreaterThanOrEqual(172);
+      expect(count).toBeGreaterThanOrEqual(223);
     });
 
     it('should return all tools as an array', () => {
@@ -101,7 +101,8 @@ describe('Tool Definitions', () => {
         'input', 'runtime', 'animation', 'tilemap', 'theme',
         'batch', 'shader', 'resource', 'physics', 'scene_3d',
         'particle', 'navigation', 'audio', 'animation_tree',
-        'state_machine', 'analysis', 'test', 'export', 'profiling'
+        'state_machine', 'analysis', 'test', 'export', 'profiling',
+        'texture', 'import'
       ];
       for (const cat of expectedCategories) {
         expect(categories).toContain(cat);

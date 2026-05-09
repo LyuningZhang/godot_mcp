@@ -27,6 +27,8 @@ import { richtextTools } from './richtext.js';
 import { templateTools } from './template.js';
 import { shapeTools } from './shape.js';
 import { debugTools } from './debug.js';
+import { textureTools } from './texture.js';
+import { importAssetTools } from './import-asset.js';
 
 import { z } from 'zod';
 
@@ -41,7 +43,7 @@ export interface ToolDefinition {
 }
 
 /**
- * Get all tool definitions (216 tools total)
+ * Get all tool definitions (223 tools total)
  */
 export function getAllTools(): ToolDefinition[] {
   return [
@@ -74,6 +76,8 @@ export function getAllTools(): ToolDefinition[] {
     ...templateTools,
     ...shapeTools,
     ...debugTools,
+    ...textureTools,
+    ...importAssetTools,
   ];
 }
 

@@ -26,6 +26,7 @@ export const PORT_CONFIG = {
   BUFFER_SIZE: 16 * 1024 * 1024, // 16MB
   HEARTBEAT_INTERVAL: 10000, // 10 seconds
   RECONNECT_INTERVAL: 3000, // 3 seconds (Godot side)
+  AUTH_TIMEOUT: 5000,
 };
 
 export type PortMode = 'mcp' | 'cli';
@@ -39,6 +40,7 @@ interface ConnectionState {
   connectedAt: Date;
   lastActivity: Date;
   isAlive: boolean;
+  authenticated: boolean;
 }
 
 /**
@@ -69,6 +71,7 @@ export class GodotWebSocketServer {
   private requestIdCounter: number = 0; // Counter for generating unique request IDs
   private logEmitter: ((level: string, data: string) => void) | null = null;
   private notificationHandler: ((method: string, params: Record<string, unknown>) => void) | null = null;
+  private authToken: string | null = null;
 
   /** Long-running operations that need extended timeouts (ms) */
   private static readonly LONG_OPERATION_TIMEOUTS: Record<string, number> = {
@@ -114,6 +117,16 @@ export class GodotWebSocketServer {
    */
   setNotificationHandler(handler: (method: string, params: Record<string, unknown>) => void): void {
     this.notificationHandler = handler;
+  }
+
+  /**
+   * Set the shared auth token for WebSocket connections.
+   * When set, new connections must authenticate by sending an "auth" method
+   * with matching token within AUTH_TIMEOUT milliseconds.
+   * When null/undefined, authentication is disabled (backward compatible).
+   */
+  setAuthToken(token: string | null): void {
+    this.authToken = token;
   }
 
   /**
@@ -246,6 +259,7 @@ export class GodotWebSocketServer {
       connectedAt: new Date(),
       lastActivity: new Date(),
       isAlive: true,
+      authenticated: false,
     };
 
     this.connections.set(ws, state);
@@ -282,6 +296,18 @@ export class GodotWebSocketServer {
         connState.lastActivity = new Date();
       }
     });
+
+    // Auth timeout for connections that don't authenticate
+    if (this.authToken) {
+      setTimeout(() => {
+        const st = this.connections.get(ws);
+        if (st && !st.authenticated) {
+          ws.close(4001, 'Authentication timeout');
+          this.connections.delete(ws);
+          console.error(`[MCP WebSocket] Connection closed: auth timeout`);
+        }
+      }, PORT_CONFIG.AUTH_TIMEOUT);
+    }
   }
 
   /**
@@ -297,6 +323,39 @@ export class GodotWebSocketServer {
 
     try {
       const parsed = parseJsonRpc(text);
+
+      // Auth check: if token required and connection not yet authenticated
+      if (this.authToken && connState && !connState.authenticated) {
+        // Only accept "auth" method before authentication
+        if (isRequest(parsed) && parsed.method === 'auth') {
+          const authParams = parsed.params as Record<string, unknown> ?? {};
+          const token = authParams.token;
+          if (token === this.authToken) {
+            connState.authenticated = true;
+            ws.send(JSON.stringify({
+              jsonrpc: '2.0',
+              id: parsed.id,
+              result: { authenticated: true },
+            }));
+            console.error(`[MCP WebSocket] Client authenticated`);
+          } else {
+            ws.send(JSON.stringify({
+              jsonrpc: '2.0',
+              id: parsed.id,
+              error: { code: -32001, message: 'Authentication failed: invalid token' },
+            }));
+            ws.close(4002, 'Authentication failed');
+          }
+        } else {
+          // Non-auth message before authentication — reject
+          ws.send(JSON.stringify({
+            jsonrpc: '2.0',
+            id: parsed.id ?? null,
+            error: { code: -32001, message: 'Authentication required. Send auth method first with token.' },
+          }));
+        }
+        return;
+      }
 
       // Handle ping from Godot - send pong
       if (isRequest(parsed) && isPingMessage(parsed)) {
@@ -466,11 +525,16 @@ export class GodotWebSocketServer {
         timeout,
       });
 
-      // Send to all connected clients on this port (all share the same mode)
-      // Each server instance serves exactly one port mode (mcp or cli),
-      // so there is no cross-mode contamination.
-      for (const [ws] of this.connections) {
-        ws.send(request);
+      // Send to all connected authenticated clients on this port
+      let sentCount = 0;
+      for (const [ws, state] of this.connections) {
+        if (!this.authToken || state.authenticated) {
+          ws.send(request);
+          sentCount++;
+        }
+      }
+      if (sentCount === 0) {
+        throw new Error('No authenticated Godot plugin connection');
       }
     });
   }

@@ -41,6 +41,12 @@ func _enter_tree() -> void:
 	# Inject MCP autoloads into project settings
 	_inject_autoloads()
 
+	# Check for auth token from environment
+	var token := OS.get_environment("GODOT_MCP_TOKEN")
+	if not token.is_empty():
+		websocket_server.set_auth_token(token)
+		print("[MCP] Auth token configured (%d chars)" % token.length())
+
 	websocket_server.start_server()
 	var cfg := ConfigFile.new()
 	var ver := "unknown"

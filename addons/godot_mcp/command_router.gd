@@ -5,6 +5,7 @@ var editor_plugin: EditorPlugin
 
 var _command_handlers: Dictionary = {}  # method_name -> Callable
 var _disabled_tools: Dictionary = {}  # method_name -> true
+var _schema_validator: RefCounted
 
 const TOOL_CONFIG_PATH := "user://mcp_tool_config.cfg"
 
@@ -12,6 +13,7 @@ const TOOL_CONFIG_PATH := "user://mcp_tool_config.cfg"
 func _ready() -> void:
 	_load_tool_config()
 	_register_commands()
+	_load_schema_registry()
 
 
 func _register_commands() -> void:
@@ -45,6 +47,8 @@ func _register_commands() -> void:
 		preload("res://addons/godot_mcp/commands/timer_commands.gd"),
 		preload("res://addons/godot_mcp/commands/richtext_commands.gd"),
 		preload("res://addons/godot_mcp/commands/template_commands.gd"),
+		preload("res://addons/godot_mcp/commands/texture_commands.gd"),
+		preload("res://addons/godot_mcp/commands/import_commands.gd"),
 	]
 
 	for cmd_class in command_classes:
@@ -59,6 +63,16 @@ func _register_commands() -> void:
 
 	# Export tool registry to file for server-side verification
 	_write_tool_registry()
+
+
+func _load_schema_registry() -> void:
+	var path := "res://addons/godot_mcp/tool_schema_registry.json"
+	var validator := SchemaValidator.new()
+	if validator.load_registry(path):
+		_schema_validator = validator
+		print("[MCP] Schema registry loaded for %d tools" % validator._schemas.size())
+	else:
+		push_warning("[MCP] Could not load tool schema registry from %s" % path)
 
 
 func execute(method: String, params: Dictionary) -> Dictionary:
@@ -78,6 +92,17 @@ func execute(method: String, params: Dictionary) -> Dictionary:
 				"message": "Tool '%s' is disabled in MCP Server settings" % method
 			}
 		}
+
+	# Schema validation
+	if _schema_validator:
+		var validation := _schema_validator.validate(method, params)
+		if not validation.valid:
+			var messages: Array = validation.errors
+			push_warning("[MCP] Schema validation warnings for '%s': %s" % [method, str(messages)])
+			# Only block on missing required params, warn on unknown
+			for msg: String in messages:
+				if msg.begins_with("Missing required"):
+					return {"error": {"code": -32602, "message": msg}}
 
 	var handler: Callable = _command_handlers[method]
 	var result: Dictionary = await handler.call(params)

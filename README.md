@@ -1,6 +1,6 @@
 # Godot MCP
 
-通过 MCP（模型上下文协议）将 AI 助手直接连接到 Godot 4 编辑器，提供 **209 个工具**，覆盖游戏开发的方方面面。
+通过 MCP（模型上下文协议）将 AI 助手直接连接到 Godot 4 编辑器，提供 **216 个工具**，覆盖游戏开发的方方面面。
 
 ## 架构
 
@@ -52,7 +52,7 @@ npm run build
 
 | 模式 | 工具数 | 适用客户端 |
 |------|--------|-----------|
-| **完整模式**（默认） | 209 | Claude Code、Cline、VS Code Copilot、Cursor、Roo Code |
+| **完整模式**（默认） | 216 | Claude Code、Cline、VS Code Copilot、Cursor、Roo Code |
 | **精简模式**（`--lite`） | ~80 | Windsurf、JetBrains Junie、Gemini CLI |
 | **最小模式**（`--minimal`） | ~35 | OpenCode、本地小模型 |
 
@@ -67,7 +67,7 @@ node 路径/server/build/cli.js scene play
 node 路径/server/build/cli.js node add --type CharacterBody3D --name Player
 ```
 
-## 全部 209 个工具
+## 全部 216 个工具
 
 ### 项目管理（7）
 
@@ -135,7 +135,7 @@ node 路径/server/build/cli.js node add --type CharacterBody3D --name Player
 | `get_open_scripts` | 获取编辑器中打开的脚本列表 |
 | `validate_script` | 验证脚本语法错误 |
 
-### 编辑器工具（12）
+### 编辑器工具（15）
 
 | 工具 | 说明 |
 |------|------|
@@ -151,8 +151,10 @@ node 路径/server/build/cli.js node add --type CharacterBody3D --name Player
 | `set_auto_dismiss` | 设置编辑器弹窗自动关闭 |
 | `get_editor_camera` | 获取编辑器 3D 相机信息 |
 | `set_editor_camera` | 设置编辑器 3D 相机位置/旋转/FOV |
+| `get_selected_nodes` | 获取编辑器中当前选中的节点列表 |
+| `set_selected_nodes` | 设置编辑器中选中的节点 |
 
-### 输入模拟（7）
+### 输入模拟（8）
 
 | 工具 | 说明 |
 |------|------|
@@ -163,8 +165,9 @@ node 路径/server/build/cli.js node add --type CharacterBody3D --name Player
 | `simulate_sequence` | 按序列执行多个输入事件 |
 | `get_input_actions` | 列出所有输入动作 |
 | `set_input_action` | 创建或修改输入动作 |
+| `remove_input_action` | 删除输入动作 |
 
-### 运行时调试（20）
+### 运行时调试（25）
 
 | 工具 | 说明 |
 |------|------|
@@ -187,6 +190,12 @@ node 路径/server/build/cli.js node add --type CharacterBody3D --name Player
 | `navigate_to` | 通过导航网格寻路到目标位置 |
 | `move_to` | 自动控制角色移动到目标 |
 | `watch_signals` | 监听节点信号发射 |
+| `wait_for_game_event` | 等待游戏事件（错误、停止、暂停） |
+| `play_animation` | 播放 AnimationPlayer 动画 |
+| `pause_animation` | 暂停 AnimationPlayer 动画 |
+| `stop_animation` | 停止 AnimationPlayer 动画 |
+| `seek_animation` | 跳转动画到指定时间 |
+| `get_audio_player_status` | 获取运行时音频播放器状态 |
 
 ### 动画系统（6）
 

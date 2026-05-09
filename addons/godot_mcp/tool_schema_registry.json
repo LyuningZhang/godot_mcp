@@ -1,0 +1,3856 @@
+{
+	"get_project_info": {
+		"required": [],
+		"properties": {}
+	},
+	"get_filesystem_tree": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"filter": {
+				"type": "string"
+			},
+			"max_depth": {
+				"type": "integer",
+				"default": 10
+			}
+		}
+	},
+	"search_files": {
+		"required": [
+			"query"
+		],
+		"properties": {
+			"query": {
+				"type": "string"
+			},
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"file_type": {
+				"type": "string"
+			},
+			"max_results": {
+				"type": "integer",
+				"default": 50
+			}
+		}
+	},
+	"search_in_files": {
+		"required": [
+			"query"
+		],
+		"properties": {
+			"query": {
+				"type": "string"
+			},
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"max_results": {
+				"type": "integer",
+				"default": 50
+			},
+			"regex": {
+				"type": "boolean",
+				"default": false
+			},
+			"file_type": {
+				"type": "string"
+			}
+		}
+	},
+	"get_project_settings": {
+		"required": [],
+		"properties": {
+			"section": {
+				"type": "string"
+			},
+			"key": {
+				"type": "string"
+			}
+		}
+	},
+	"set_project_setting": {
+		"required": [
+			"key",
+			"value"
+		],
+		"properties": {
+			"key": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"uid_to_project_path": {
+		"required": [
+			"uid"
+		],
+		"properties": {
+			"uid": {
+				"type": "string"
+			}
+		}
+	},
+	"project_path_to_uid": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_scene_tree": {
+		"required": [],
+		"properties": {
+			"max_depth": {
+				"type": "integer",
+				"default": -1
+			}
+		}
+	},
+	"get_scene_file_content": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"root_type": {
+				"type": "string",
+				"default": "Node2D"
+			},
+			"root_name": {
+				"type": "string"
+			}
+		}
+	},
+	"open_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"close_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_open_scenes": {
+		"required": [],
+		"properties": {}
+	},
+	"get_current_scene": {
+		"required": [],
+		"properties": {}
+	},
+	"switch_scene": {
+		"required": [],
+		"properties": {
+			"index": {
+				"type": "integer"
+			},
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"delete_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"add_scene_instance": {
+		"required": [
+			"scene_path"
+		],
+		"properties": {
+			"scene_path": {
+				"type": "string"
+			},
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"play_scene": {
+		"required": [],
+		"properties": {
+			"mode": {
+				"type": "string",
+				"default": "main"
+			},
+			"watch_errors": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"stop_scene": {
+		"required": [],
+		"properties": {}
+	},
+	"save_scene": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"save_all_scenes": {
+		"required": [],
+		"properties": {}
+	},
+	"get_scene_exports": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"add_node": {
+		"required": [
+			"type"
+		],
+		"properties": {
+			"type": {
+				"type": "string"
+			},
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "object"
+			}
+		}
+	},
+	"delete_node": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"duplicate_node": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"move_node": {
+		"required": [
+			"node_path",
+			"new_parent_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"new_parent_path": {
+				"type": "string"
+			}
+		}
+	},
+	"update_property": {
+		"required": [
+			"node_path",
+			"property",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"get_node_properties": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"category": {
+				"type": "string"
+			}
+		}
+	},
+	"add_resource": {
+		"required": [
+			"node_path",
+			"property",
+			"resource_type"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"resource_type": {
+				"type": "string"
+			},
+			"resource_properties": {
+				"type": "object"
+			}
+		}
+	},
+	"set_anchor_preset": {
+		"required": [
+			"node_path",
+			"preset"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"preset": {
+				"type": "string"
+			},
+			"keep_offsets": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"rename_node": {
+		"required": [
+			"node_path",
+			"new_name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"new_name": {
+				"type": "string"
+			}
+		}
+	},
+	"connect_signal": {
+		"required": [
+			"source_path",
+			"signal_name",
+			"target_path",
+			"method_name"
+		],
+		"properties": {
+			"source_path": {
+				"type": "string"
+			},
+			"signal_name": {
+				"type": "string"
+			},
+			"target_path": {
+				"type": "string"
+			},
+			"method_name": {
+				"type": "string"
+			}
+		}
+	},
+	"disconnect_signal": {
+		"required": [
+			"source_path",
+			"signal_name",
+			"target_path",
+			"method_name"
+		],
+		"properties": {
+			"source_path": {
+				"type": "string"
+			},
+			"signal_name": {
+				"type": "string"
+			},
+			"target_path": {
+				"type": "string"
+			},
+			"method_name": {
+				"type": "string"
+			}
+		}
+	},
+	"get_node_groups": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"set_node_groups": {
+		"required": [
+			"node_path",
+			"groups"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"groups": {
+				"type": "array"
+			}
+		}
+	},
+	"find_nodes_in_group": {
+		"required": [
+			"group"
+		],
+		"properties": {
+			"group": {
+				"type": "string"
+			}
+		}
+	},
+	"add_skeleton_polygon_2d": {
+		"required": [
+			"bone_path"
+		],
+		"properties": {
+			"bone_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string",
+				"default": "SkeletonPolygon2D"
+			},
+			"skeleton_path": {
+				"type": "string",
+				"default": ""
+			},
+			"offset": {
+				"type": "string",
+				"default": ""
+			},
+			"polygon": {
+				"type": "array",
+				"default": []
+			}
+		}
+	},
+	"set_skeleton_polygon_polygon": {
+		"required": [
+			"node_path",
+			"polygon"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"polygon": {
+				"type": "array"
+			}
+		}
+	},
+	"list_scripts": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"recursive": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"read_script": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_script": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"content": {
+				"type": "string"
+			},
+			"extends": {
+				"type": "string",
+				"default": "Node"
+			},
+			"class_name": {
+				"type": "string"
+			}
+		}
+	},
+	"edit_script": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"replacements": {
+				"type": "array"
+			},
+			"content": {
+				"type": "string"
+			},
+			"insert_at_line": {
+				"type": "integer"
+			},
+			"text": {
+				"type": "string"
+			}
+		}
+	},
+	"attach_script": {
+		"required": [
+			"node_path",
+			"script_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"script_path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_open_scripts": {
+		"required": [],
+		"properties": {}
+	},
+	"validate_script": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_editor_errors": {
+		"required": [],
+		"properties": {
+			"max_lines": {
+				"type": "integer",
+				"default": 50
+			}
+		}
+	},
+	"get_output_log": {
+		"required": [],
+		"properties": {
+			"max_lines": {
+				"type": "integer",
+				"default": 100
+			},
+			"filter": {
+				"type": "string"
+			}
+		}
+	},
+	"get_editor_screenshot": {
+		"required": [],
+		"properties": {
+			"save_path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_game_screenshot": {
+		"required": [],
+		"properties": {
+			"save_path": {
+				"type": "string"
+			}
+		}
+	},
+	"execute_editor_script": {
+		"required": [
+			"code"
+		],
+		"properties": {
+			"code": {
+				"type": "string"
+			}
+		}
+	},
+	"clear_output": {
+		"required": [],
+		"properties": {}
+	},
+	"reload_plugin": {
+		"required": [],
+		"properties": {}
+	},
+	"reload_project": {
+		"required": [],
+		"properties": {}
+	},
+	"get_signals": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"set_auto_dismiss": {
+		"required": [],
+		"properties": {
+			"enabled": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"get_editor_camera": {
+		"required": [],
+		"properties": {}
+	},
+	"set_editor_camera": {
+		"required": [],
+		"properties": {
+			"position": {
+				"type": "object"
+			},
+			"rotation_degrees": {
+				"type": "object"
+			},
+			"look_at": {
+				"type": "object"
+			},
+			"fov": {
+				"type": "number"
+			}
+		}
+	},
+	"compare_screenshots": {
+		"required": [
+			"image_a",
+			"image_b"
+		],
+		"properties": {
+			"image_a": {
+				"type": "string"
+			},
+			"image_b": {
+				"type": "string"
+			},
+			"threshold": {
+				"type": "integer",
+				"default": 10
+			}
+		}
+	},
+	"get_selected_nodes": {
+		"required": [],
+		"properties": {}
+	},
+	"set_selected_nodes": {
+		"required": [
+			"node_paths"
+		],
+		"properties": {
+			"node_paths": {
+				"type": "array"
+			}
+		}
+	},
+	"simulate_key": {
+		"required": [
+			"keycode"
+		],
+		"properties": {
+			"keycode": {
+				"type": "string"
+			},
+			"pressed": {
+				"type": "boolean"
+			},
+			"shift": {
+				"type": "boolean"
+			},
+			"ctrl": {
+				"type": "boolean"
+			},
+			"alt": {
+				"type": "boolean"
+			}
+		}
+	},
+	"simulate_mouse_click": {
+		"required": [],
+		"properties": {
+			"button": {
+				"type": "integer"
+			},
+			"pressed": {
+				"type": "boolean"
+			},
+			"double_click": {
+				"type": "boolean"
+			},
+			"auto_release": {
+				"type": "boolean"
+			},
+			"x": {
+				"type": "number"
+			},
+			"y": {
+				"type": "number"
+			}
+		}
+	},
+	"simulate_mouse_move": {
+		"required": [],
+		"properties": {
+			"x": {
+				"type": "number"
+			},
+			"y": {
+				"type": "number"
+			},
+			"relative_x": {
+				"type": "number"
+			},
+			"relative_y": {
+				"type": "number"
+			},
+			"button_mask": {
+				"type": "integer"
+			},
+			"unhandled": {
+				"type": "boolean"
+			}
+		}
+	},
+	"simulate_action": {
+		"required": [
+			"action"
+		],
+		"properties": {
+			"action": {
+				"type": "string"
+			},
+			"pressed": {
+				"type": "boolean"
+			},
+			"strength": {
+				"type": "number"
+			}
+		}
+	},
+	"simulate_sequence": {
+		"required": [
+			"events"
+		],
+		"properties": {
+			"events": {
+				"type": "array"
+			},
+			"frame_delay": {
+				"type": "integer"
+			}
+		}
+	},
+	"get_input_actions": {
+		"required": [],
+		"properties": {
+			"filter": {
+				"type": "string"
+			},
+			"include_builtin": {
+				"type": "boolean"
+			}
+		}
+	},
+	"set_input_action": {
+		"required": [
+			"action",
+			"events"
+		],
+		"properties": {
+			"action": {
+				"type": "string"
+			},
+			"deadzone": {
+				"type": "number"
+			},
+			"events": {
+				"type": "array"
+			}
+		}
+	},
+	"remove_input_action": {
+		"required": [
+			"action"
+		],
+		"properties": {
+			"action": {
+				"type": "string"
+			}
+		}
+	},
+	"get_game_scene_tree": {
+		"required": [],
+		"properties": {
+			"max_depth": {
+				"type": "integer"
+			},
+			"script_filter": {
+				"type": "string"
+			},
+			"type_filter": {
+				"type": "string"
+			},
+			"named_only": {
+				"type": "boolean"
+			}
+		}
+	},
+	"get_game_node_properties": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "array"
+			}
+		}
+	},
+	"set_game_node_property": {
+		"required": [
+			"node_path",
+			"property",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"execute_game_script": {
+		"required": [
+			"code"
+		],
+		"properties": {
+			"code": {
+				"type": "string"
+			}
+		}
+	},
+	"capture_frames": {
+		"required": [],
+		"properties": {
+			"count": {
+				"type": "integer",
+				"default": 5
+			},
+			"frame_interval": {
+				"type": "integer",
+				"default": 10
+			},
+			"half_resolution": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"monitor_properties": {
+		"required": [
+			"node_path",
+			"properties"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "array"
+			},
+			"frame_count": {
+				"type": "integer",
+				"default": 60
+			},
+			"frame_interval": {
+				"type": "integer",
+				"default": 1
+			}
+		}
+	},
+	"start_recording": {
+		"required": [],
+		"properties": {}
+	},
+	"stop_recording": {
+		"required": [],
+		"properties": {}
+	},
+	"replay_recording": {
+		"required": [
+			"events"
+		],
+		"properties": {
+			"events": {
+				"type": "array"
+			},
+			"speed": {
+				"type": "number",
+				"default": 1
+			}
+		}
+	},
+	"find_nodes_by_script": {
+		"required": [
+			"script"
+		],
+		"properties": {
+			"script": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "array"
+			}
+		}
+	},
+	"get_autoload": {
+		"required": [
+			"name"
+		],
+		"properties": {
+			"name": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "array"
+			}
+		}
+	},
+	"batch_get_properties": {
+		"required": [
+			"nodes"
+		],
+		"properties": {
+			"nodes": {
+				"type": "array"
+			}
+		}
+	},
+	"find_ui_elements": {
+		"required": [],
+		"properties": {
+			"type_filter": {
+				"type": "string"
+			}
+		}
+	},
+	"click_button_by_text": {
+		"required": [
+			"text"
+		],
+		"properties": {
+			"text": {
+				"type": "string"
+			},
+			"partial": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"wait_for_node": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"timeout": {
+				"type": "number",
+				"default": 5
+			},
+			"poll_frames": {
+				"type": "integer",
+				"default": 5
+			}
+		}
+	},
+	"find_nearby_nodes": {
+		"required": [
+			"position"
+		],
+		"properties": {
+			"position": {
+				"type": "string"
+			},
+			"radius": {
+				"type": "number"
+			},
+			"type_filter": {
+				"type": "string"
+			},
+			"group_filter": {
+				"type": "string"
+			},
+			"max_results": {
+				"type": "integer"
+			}
+		}
+	},
+	"navigate_to": {
+		"required": [
+			"target"
+		],
+		"properties": {
+			"target": {
+				"type": "string"
+			},
+			"player_path": {
+				"type": "string"
+			},
+			"camera_path": {
+				"type": "string"
+			},
+			"move_speed": {
+				"type": "number"
+			}
+		}
+	},
+	"move_to": {
+		"required": [
+			"target"
+		],
+		"properties": {
+			"target": {
+				"type": "string"
+			},
+			"player_path": {
+				"type": "string"
+			},
+			"camera_path": {
+				"type": "string"
+			},
+			"arrival_radius": {
+				"type": "number"
+			},
+			"timeout": {
+				"type": "number"
+			},
+			"run": {
+				"type": "boolean"
+			},
+			"look_at_target": {
+				"type": "boolean"
+			}
+		}
+	},
+	"watch_signals": {
+		"required": [
+			"node_paths"
+		],
+		"properties": {
+			"node_paths": {
+				"type": "array"
+			},
+			"signal_filter": {
+				"type": "array"
+			},
+			"duration_ms": {
+				"type": "integer",
+				"default": 5000
+			}
+		}
+	},
+	"wait_for_game_event": {
+		"required": [],
+		"properties": {
+			"timeout": {
+				"type": "number",
+				"default": 30
+			},
+			"events": {
+				"type": "array"
+			}
+		}
+	},
+	"play_animation": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"animation": {
+				"type": "string"
+			}
+		}
+	},
+	"pause_animation": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"stop_animation": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"seek_animation": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"time": {
+				"type": "number",
+				"default": 0
+			},
+			"animation": {
+				"type": "string"
+			}
+		}
+	},
+	"get_audio_player_status": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"list_animations": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_animation": {
+		"required": [
+			"node_path",
+			"name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"length": {
+				"type": "number",
+				"default": 1
+			},
+			"loop_mode": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"add_animation_track": {
+		"required": [
+			"node_path",
+			"animation",
+			"track_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"animation": {
+				"type": "string"
+			},
+			"track_path": {
+				"type": "string"
+			},
+			"track_type": {
+				"type": "string",
+				"default": "value"
+			},
+			"update_mode": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"set_animation_keyframe": {
+		"required": [
+			"node_path",
+			"animation",
+			"track_index",
+			"time",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"animation": {
+				"type": "string"
+			},
+			"track_index": {
+				"type": "integer"
+			},
+			"time": {
+				"type": "number"
+			},
+			"value": {
+				"type": "string"
+			},
+			"easing": {
+				"type": "number",
+				"default": 1
+			}
+		}
+	},
+	"get_animation_info": {
+		"required": [
+			"node_path",
+			"animation"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"animation": {
+				"type": "string"
+			}
+		}
+	},
+	"remove_animation": {
+		"required": [
+			"node_path",
+			"name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"tilemap_set_cell": {
+		"required": [
+			"node_path",
+			"x",
+			"y",
+			"source_id"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"x": {
+				"type": "integer"
+			},
+			"y": {
+				"type": "integer"
+			},
+			"coords": {
+				"type": "string"
+			},
+			"source_id": {
+				"type": "integer"
+			},
+			"atlas_x": {
+				"type": "integer",
+				"default": 0
+			},
+			"atlas_y": {
+				"type": "integer",
+				"default": 0
+			},
+			"atlas_coords": {
+				"type": "string"
+			},
+			"alternative": {
+				"type": "integer",
+				"default": 0
+			},
+			"alternative_tile": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"tilemap_fill_rect": {
+		"required": [
+			"node_path",
+			"x1",
+			"y1",
+			"x2",
+			"y2",
+			"source_id"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"x1": {
+				"type": "integer"
+			},
+			"y1": {
+				"type": "integer"
+			},
+			"x2": {
+				"type": "integer"
+			},
+			"y2": {
+				"type": "integer"
+			},
+			"start": {
+				"type": "string"
+			},
+			"end": {
+				"type": "string"
+			},
+			"source_id": {
+				"type": "integer"
+			},
+			"atlas_x": {
+				"type": "integer",
+				"default": 0
+			},
+			"atlas_y": {
+				"type": "integer",
+				"default": 0
+			},
+			"atlas_coords": {
+				"type": "string"
+			},
+			"alternative": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"tilemap_get_cell": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"x": {
+				"type": "integer",
+				"default": 0
+			},
+			"y": {
+				"type": "integer",
+				"default": 0
+			},
+			"coords": {
+				"type": "string"
+			}
+		}
+	},
+	"tilemap_clear": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"tilemap_get_info": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"tilemap_get_used_cells": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_theme": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"set_theme_color": {
+		"required": [
+			"node_path",
+			"name",
+			"color"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"color": {
+				"type": "string"
+			},
+			"theme_type": {
+				"type": "string"
+			}
+		}
+	},
+	"set_theme_constant": {
+		"required": [
+			"node_path",
+			"name",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"value": {
+				"type": "integer"
+			}
+		}
+	},
+	"set_theme_font_size": {
+		"required": [
+			"node_path",
+			"name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"size": {
+				"type": "integer",
+				"default": 16
+			},
+			"value": {
+				"type": "integer"
+			}
+		}
+	},
+	"set_theme_stylebox": {
+		"required": [
+			"node_path",
+			"name",
+			"bg_color"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"bg_color": {
+				"type": "string"
+			},
+			"border_width": {
+				"type": "integer",
+				"default": 0
+			},
+			"corner_radius": {
+				"type": "integer",
+				"default": 0
+			},
+			"padding": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"setup_control": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"anchor_preset": {
+				"type": "string"
+			},
+			"min_size": {
+				"type": "string"
+			},
+			"size_flags_h": {
+				"type": "string"
+			},
+			"size_flags_v": {
+				"type": "string"
+			},
+			"separation": {
+				"type": "integer"
+			},
+			"grow_h": {
+				"type": "string"
+			},
+			"grow_v": {
+				"type": "string"
+			}
+		}
+	},
+	"get_theme_info": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"find_nodes_by_type": {
+		"required": [
+			"type"
+		],
+		"properties": {
+			"type": {
+				"type": "string"
+			},
+			"recursive": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"find_signal_connections": {
+		"required": [],
+		"properties": {
+			"signal_name": {
+				"type": "string"
+			},
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"batch_set_property": {
+		"required": [
+			"type",
+			"property",
+			"value"
+		],
+		"properties": {
+			"type": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"batch_add_nodes": {
+		"required": [
+			"nodes"
+		],
+		"properties": {
+			"nodes": {
+				"type": "array"
+			}
+		}
+	},
+	"find_node_references": {
+		"required": [
+			"pattern"
+		],
+		"properties": {
+			"pattern": {
+				"type": "string"
+			}
+		}
+	},
+	"get_scene_dependencies": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"cross_scene_set_property": {
+		"required": [
+			"type",
+			"property",
+			"value"
+		],
+		"properties": {
+			"type": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			},
+			"path_filter": {
+				"type": "string"
+			},
+			"exclude_addons": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"find_script_references": {
+		"required": [
+			"query"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"query": {
+				"type": "string"
+			},
+			"search_path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"include_addons": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"create_shader": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"content": {
+				"type": "string"
+			},
+			"shader_type": {
+				"type": "string",
+				"default": "canvas_item"
+			}
+		}
+	},
+	"read_shader": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"edit_shader": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"replacements": {
+				"type": "array"
+			},
+			"content": {
+				"type": "string"
+			}
+		}
+	},
+	"assign_shader_material": {
+		"required": [
+			"node_path",
+			"shader_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"shader_path": {
+				"type": "string"
+			}
+		}
+	},
+	"set_shader_param": {
+		"required": [
+			"node_path",
+			"param",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"param": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"get_shader_params": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"read_resource": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"edit_resource": {
+		"required": [
+			"path",
+			"properties"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "object"
+			}
+		}
+	},
+	"create_resource": {
+		"required": [
+			"path",
+			"type"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"type": {
+				"type": "string"
+			},
+			"properties": {
+				"type": "object"
+			}
+		}
+	},
+	"get_resource_preview": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"max_size": {
+				"type": "integer",
+				"default": 256
+			}
+		}
+	},
+	"add_autoload": {
+		"required": [
+			"name",
+			"path"
+		],
+		"properties": {
+			"name": {
+				"type": "string"
+			},
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"remove_autoload": {
+		"required": [
+			"name"
+		],
+		"properties": {
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"setup_physics_body": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"mass": {
+				"type": "number"
+			},
+			"friction": {
+				"type": "number"
+			},
+			"bounce": {
+				"type": "number"
+			},
+			"gravity_scale": {
+				"type": "number"
+			},
+			"linear_damp": {
+				"type": "number"
+			},
+			"angular_damp": {
+				"type": "number"
+			},
+			"freeze": {
+				"type": "boolean"
+			},
+			"freeze_mode": {
+				"type": "string"
+			},
+			"contact_monitor": {
+				"type": "boolean"
+			},
+			"max_contacts_reported": {
+				"type": "integer"
+			},
+			"continuous_cd": {
+				"type": "boolean"
+			},
+			"floor_stop_on_slope": {
+				"type": "boolean"
+			},
+			"floor_max_angle": {
+				"type": "number"
+			},
+			"floor_snap_length": {
+				"type": "number"
+			},
+			"wall_min_slide_angle": {
+				"type": "number"
+			},
+			"max_slides": {
+				"type": "integer"
+			},
+			"slide_on_ceiling": {
+				"type": "boolean"
+			},
+			"motion_mode": {
+				"type": "string"
+			}
+		}
+	},
+	"setup_collision": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"shape": {
+				"type": "string"
+			},
+			"shape_type": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"width": {
+				"type": "number"
+			},
+			"height": {
+				"type": "number"
+			},
+			"depth": {
+				"type": "number"
+			},
+			"radius": {
+				"type": "number"
+			},
+			"size": {
+				"type": "string"
+			},
+			"dimension": {
+				"type": "string"
+			},
+			"disabled": {
+				"type": "boolean"
+			},
+			"one_way_collision": {
+				"type": "boolean"
+			}
+		}
+	},
+	"set_physics_layers": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"collision_layer": {
+				"type": "integer"
+			},
+			"collision_mask": {
+				"type": "integer"
+			},
+			"layer_names": {
+				"type": "array"
+			}
+		}
+	},
+	"get_physics_layers": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_collision_info": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"include_children": {
+				"type": "boolean"
+			}
+		}
+	},
+	"add_raycast": {
+		"required": [
+			"node_path",
+			"type"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"type": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"target_position": {
+				"type": "string"
+			},
+			"target_x": {
+				"type": "number"
+			},
+			"target_y": {
+				"type": "number"
+			},
+			"target_z": {
+				"type": "number"
+			},
+			"enabled": {
+				"type": "boolean"
+			},
+			"collision_mask": {
+				"type": "integer"
+			},
+			"collide_with_areas": {
+				"type": "boolean"
+			},
+			"collide_with_bodies": {
+				"type": "boolean"
+			},
+			"hit_from_inside": {
+				"type": "boolean"
+			},
+			"dimension": {
+				"type": "string"
+			}
+		}
+	},
+	"add_mesh_instance": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"mesh_type": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"mesh_path": {
+				"type": "string"
+			},
+			"position": {
+				"type": "string"
+			},
+			"rotation": {
+				"type": "string"
+			},
+			"scale": {
+				"type": "string"
+			},
+			"mesh_properties": {
+				"type": "object"
+			}
+		}
+	},
+	"setup_camera_3d": {
+		"required": [],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"parent_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"position": {
+				"type": "string"
+			},
+			"rotation": {
+				"type": "string"
+			},
+			"fov": {
+				"type": "number"
+			},
+			"near": {
+				"type": "number"
+			},
+			"far": {
+				"type": "number"
+			},
+			"projection": {
+				"type": "string"
+			},
+			"size": {
+				"type": "number"
+			},
+			"current": {
+				"type": "boolean"
+			},
+			"look_at": {
+				"type": "string"
+			},
+			"spring_arm": {
+				"type": "boolean"
+			}
+		}
+	},
+	"setup_lighting": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"light_type": {
+				"type": "string"
+			},
+			"preset": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"color": {
+				"type": "string"
+			},
+			"energy": {
+				"type": "number"
+			},
+			"shadows": {
+				"type": "boolean"
+			},
+			"position": {
+				"type": "string"
+			},
+			"rotation": {
+				"type": "string"
+			},
+			"range": {
+				"type": "number"
+			},
+			"attenuation": {
+				"type": "number"
+			},
+			"spot_angle": {
+				"type": "number"
+			}
+		}
+	},
+	"setup_environment": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"background_mode": {
+				"type": "string"
+			},
+			"background_color": {
+				"type": "string"
+			},
+			"sky": {
+				"type": "boolean"
+			},
+			"ambient_color": {
+				"type": "string"
+			},
+			"ambient_energy": {
+				"type": "number"
+			},
+			"tonemap_mode": {
+				"type": "string"
+			},
+			"tonemap_exposure": {
+				"type": "number"
+			},
+			"fog": {
+				"type": "boolean"
+			},
+			"fog_color": {
+				"type": "string"
+			},
+			"fog_density": {
+				"type": "number"
+			},
+			"glow": {
+				"type": "boolean"
+			},
+			"ssao": {
+				"type": "boolean"
+			},
+			"ssr": {
+				"type": "boolean"
+			}
+		}
+	},
+	"add_gridmap": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"mesh_library_path": {
+				"type": "string"
+			},
+			"cell_size": {
+				"type": "string"
+			},
+			"position": {
+				"type": "string"
+			},
+			"cells": {
+				"type": "array"
+			}
+		}
+	},
+	"set_material_3d": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"surface_index": {
+				"type": "integer"
+			},
+			"albedo_color": {
+				"type": "string"
+			},
+			"albedo_texture": {
+				"type": "string"
+			},
+			"metallic": {
+				"type": "number"
+			},
+			"roughness": {
+				"type": "number"
+			},
+			"emission": {
+				"type": "string"
+			},
+			"emission_energy": {
+				"type": "number"
+			},
+			"normal_texture": {
+				"type": "string"
+			},
+			"transparency": {
+				"type": "string"
+			},
+			"cull_mode": {
+				"type": "string"
+			}
+		}
+	},
+	"create_particles": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"is_3d": {
+				"type": "boolean"
+			},
+			"name": {
+				"type": "string"
+			},
+			"amount": {
+				"type": "integer"
+			},
+			"lifetime": {
+				"type": "number"
+			},
+			"one_shot": {
+				"type": "boolean"
+			},
+			"explosiveness": {
+				"type": "number"
+			},
+			"randomness": {
+				"type": "number"
+			},
+			"emitting": {
+				"type": "boolean"
+			}
+		}
+	},
+	"create_cpu_particles": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string"
+			},
+			"is_3d": {
+				"type": "boolean"
+			},
+			"name": {
+				"type": "string"
+			},
+			"amount": {
+				"type": "integer"
+			},
+			"lifetime": {
+				"type": "number"
+			},
+			"one_shot": {
+				"type": "boolean"
+			},
+			"explosiveness": {
+				"type": "number"
+			},
+			"randomness": {
+				"type": "number"
+			},
+			"emitting": {
+				"type": "boolean"
+			},
+			"direction": {
+				"type": "string"
+			},
+			"spread": {
+				"type": "number"
+			},
+			"initial_velocity": {
+				"type": "number"
+			},
+			"gravity": {
+				"type": "string"
+			},
+			"scale_amount": {
+				"type": "number"
+			},
+			"color": {
+				"type": "string"
+			},
+			"emission_shape": {
+				"type": "string"
+			},
+			"emission_sphere_radius": {
+				"type": "number"
+			},
+			"emission_box_extents": {
+				"type": "string"
+			}
+		}
+	},
+	"set_particle_material": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"emission_shape": {
+				"type": "string"
+			},
+			"emission_radius": {
+				"type": "number"
+			},
+			"emission_box_extents": {
+				"type": "string"
+			},
+			"direction": {
+				"type": "string"
+			},
+			"spread": {
+				"type": "number"
+			},
+			"initial_velocity_min": {
+				"type": "number"
+			},
+			"initial_velocity_max": {
+				"type": "number"
+			},
+			"angular_velocity_min": {
+				"type": "number"
+			},
+			"angular_velocity_max": {
+				"type": "number"
+			},
+			"orbit_velocity_min": {
+				"type": "number"
+			},
+			"orbit_velocity_max": {
+				"type": "number"
+			},
+			"linear_accel_min": {
+				"type": "number"
+			},
+			"linear_accel_max": {
+				"type": "number"
+			},
+			"gravity": {
+				"type": "string"
+			},
+			"damping_min": {
+				"type": "number"
+			},
+			"damping_max": {
+				"type": "number"
+			},
+			"scale_min": {
+				"type": "number"
+			},
+			"scale_max": {
+				"type": "number"
+			},
+			"scale_curve": {
+				"type": "string"
+			}
+		}
+	},
+	"set_cpu_particle_material": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"direction": {
+				"type": "string"
+			},
+			"spread": {
+				"type": "number"
+			},
+			"initial_velocity": {
+				"type": "number"
+			},
+			"initial_velocity_random": {
+				"type": "number"
+			},
+			"gravity": {
+				"type": "string"
+			},
+			"scale_amount": {
+				"type": "number"
+			},
+			"scale_amount_random": {
+				"type": "number"
+			},
+			"color": {
+				"type": "string"
+			},
+			"angular_velocity": {
+				"type": "number"
+			},
+			"angular_velocity_random": {
+				"type": "number"
+			},
+			"damping": {
+				"type": "number"
+			},
+			"emission_shape": {
+				"type": "string"
+			},
+			"emission_sphere_radius": {
+				"type": "number"
+			},
+			"emission_box_extents": {
+				"type": "string"
+			}
+		}
+	},
+	"set_particle_color_gradient": {
+		"required": [
+			"node_path",
+			"colors"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"colors": {
+				"type": "array"
+			}
+		}
+	},
+	"apply_particle_preset": {
+		"required": [
+			"node_path",
+			"preset"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"preset": {
+				"type": "string"
+			}
+		}
+	},
+	"apply_cpu_particle_preset": {
+		"required": [
+			"node_path",
+			"preset"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"preset": {
+				"type": "string"
+			}
+		}
+	},
+	"get_particle_info": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"setup_navigation_region": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"mode": {
+				"type": "string"
+			},
+			"agent_radius": {
+				"type": "number"
+			},
+			"agent_height": {
+				"type": "number"
+			},
+			"agent_max_climb": {
+				"type": "number"
+			},
+			"agent_max_slope": {
+				"type": "number"
+			},
+			"cell_size": {
+				"type": "number"
+			},
+			"cell_height": {
+				"type": "number"
+			},
+			"navigation_layers": {
+				"type": "integer"
+			}
+		}
+	},
+	"setup_navigation_agent": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"path_desired_distance": {
+				"type": "number"
+			},
+			"target_desired_distance": {
+				"type": "number"
+			},
+			"radius": {
+				"type": "number"
+			},
+			"max_speed": {
+				"type": "number"
+			},
+			"avoidance_enabled": {
+				"type": "boolean"
+			}
+		}
+	},
+	"bake_navigation_mesh": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"outline": {
+				"type": "array"
+			}
+		}
+	},
+	"set_navigation_layers": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"navigation_layers": {
+				"type": "integer"
+			}
+		}
+	},
+	"get_navigation_info": {
+		"required": [],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"add_audio_player": {
+		"required": [
+			"node_path",
+			"type",
+			"name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"parent_path": {
+				"type": "string"
+			},
+			"type": {
+				"type": "string"
+			},
+			"name": {
+				"type": "string"
+			},
+			"stream": {
+				"type": "string"
+			},
+			"stream_path": {
+				"type": "string"
+			},
+			"volume_db": {
+				"type": "number"
+			},
+			"bus": {
+				"type": "string"
+			},
+			"autoplay": {
+				"type": "boolean"
+			},
+			"max_distance": {
+				"type": "number"
+			},
+			"attenuation": {
+				"type": "number"
+			},
+			"unit_size": {
+				"type": "number"
+			}
+		}
+	},
+	"add_audio_bus": {
+		"required": [
+			"name"
+		],
+		"properties": {
+			"name": {
+				"type": "string"
+			},
+			"volume_db": {
+				"type": "number"
+			},
+			"solo": {
+				"type": "boolean"
+			},
+			"mute": {
+				"type": "boolean"
+			},
+			"send": {
+				"type": "string"
+			}
+		}
+	},
+	"add_audio_bus_effect": {
+		"required": [
+			"bus",
+			"effect_type"
+		],
+		"properties": {
+			"bus": {
+				"type": "string"
+			},
+			"bus_name": {
+				"type": "string"
+			},
+			"effect_type": {
+				"type": "string"
+			},
+			"params": {
+				"type": "object"
+			},
+			"effect_params": {
+				"type": "object"
+			}
+		}
+	},
+	"set_audio_bus": {
+		"required": [
+			"name"
+		],
+		"properties": {
+			"name": {
+				"type": "string"
+			},
+			"volume_db": {
+				"type": "number"
+			},
+			"solo": {
+				"type": "boolean"
+			},
+			"mute": {
+				"type": "boolean"
+			},
+			"bypass_effects": {
+				"type": "boolean"
+			},
+			"send": {
+				"type": "string"
+			},
+			"rename": {
+				"type": "string"
+			}
+		}
+	},
+	"get_audio_bus_layout": {
+		"required": [],
+		"properties": {}
+	},
+	"get_audio_info": {
+		"required": [],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_animation_tree": {
+		"required": [],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"parent_path": {
+				"type": "string"
+			},
+			"anim_player": {
+				"type": "string"
+			},
+			"anim_player_path": {
+				"type": "string"
+			},
+			"tree_type": {
+				"type": "string",
+				"default": "AnimationNodeStateMachine"
+			},
+			"name": {
+				"type": "string"
+			}
+		}
+	},
+	"get_animation_tree_structure": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"set_tree_parameter": {
+		"required": [
+			"node_path",
+			"parameter",
+			"value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"parameter": {
+				"type": "string"
+			},
+			"value": {
+				"type": "string"
+			}
+		}
+	},
+	"add_state_machine_state": {
+		"required": [
+			"node_path",
+			"state_name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"state_name": {
+				"type": "string"
+			},
+			"state_machine_path": {
+				"type": "string"
+			},
+			"state_type": {
+				"type": "string",
+				"default": "animation"
+			},
+			"animation": {
+				"type": "string"
+			},
+			"position_x": {
+				"type": "number",
+				"default": 0
+			},
+			"position_y": {
+				"type": "number",
+				"default": 0
+			}
+		}
+	},
+	"set_blend_tree_node": {
+		"required": [
+			"node_path",
+			"blend_tree_state",
+			"bt_node_name",
+			"bt_node_type"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"blend_tree_state": {
+				"type": "string"
+			},
+			"bt_node_name": {
+				"type": "string"
+			},
+			"bt_node_type": {
+				"type": "string"
+			},
+			"animation": {
+				"type": "string"
+			},
+			"position_x": {
+				"type": "number",
+				"default": 0
+			},
+			"position_y": {
+				"type": "number",
+				"default": 0
+			},
+			"connect_to": {
+				"type": "string"
+			},
+			"connect_port": {
+				"type": "integer",
+				"default": 0
+			}
+		}
+	},
+	"remove_state_machine_state": {
+		"required": [
+			"node_path",
+			"state_name"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"state_name": {
+				"type": "string"
+			},
+			"state_machine_path": {
+				"type": "string"
+			}
+		}
+	},
+	"add_state_machine_transition": {
+		"required": [
+			"node_path",
+			"from_state",
+			"to_state"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"from_state": {
+				"type": "string"
+			},
+			"to_state": {
+				"type": "string"
+			},
+			"state_machine_path": {
+				"type": "string"
+			},
+			"switch_mode": {
+				"type": "string",
+				"default": "immediate"
+			},
+			"advance_mode": {
+				"type": "string",
+				"default": "enabled"
+			},
+			"advance_expression": {
+				"type": "string"
+			},
+			"xfade_time": {
+				"type": "number"
+			},
+			"condition": {
+				"type": "string"
+			}
+		}
+	},
+	"remove_state_machine_transition": {
+		"required": [
+			"node_path",
+			"from_state",
+			"to_state"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"from_state": {
+				"type": "string"
+			},
+			"to_state": {
+				"type": "string"
+			},
+			"state_machine_path": {
+				"type": "string"
+			}
+		}
+	},
+	"analyze_scene_complexity": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string"
+			}
+		}
+	},
+	"analyze_signal_flow": {
+		"required": [],
+		"properties": {}
+	},
+	"find_unused_resources": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"include_addons": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"detect_circular_dependencies": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string",
+				"default": "res://"
+			},
+			"include_addons": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"get_project_statistics": {
+		"required": [],
+		"properties": {}
+	},
+	"run_test_scenario": {
+		"required": [
+			"steps"
+		],
+		"properties": {
+			"steps": {
+				"type": "array"
+			},
+			"scene_path": {
+				"type": "string"
+			}
+		}
+	},
+	"assert_node_state": {
+		"required": [
+			"node_path",
+			"property",
+			"expected"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"expected": {
+				"type": "string"
+			},
+			"operator": {
+				"type": "string",
+				"default": "eq"
+			}
+		}
+	},
+	"assert_screen_text": {
+		"required": [
+			"text"
+		],
+		"properties": {
+			"text": {
+				"type": "string"
+			},
+			"partial": {
+				"type": "boolean",
+				"default": true
+			},
+			"case_sensitive": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"run_stress_test": {
+		"required": [],
+		"properties": {
+			"duration": {
+				"type": "number",
+				"default": 10
+			},
+			"actions": {
+				"type": "array"
+			}
+		}
+	},
+	"get_test_report": {
+		"required": [],
+		"properties": {
+			"clear": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"list_export_presets": {
+		"required": [],
+		"properties": {}
+	},
+	"export_project": {
+		"required": [],
+		"properties": {
+			"preset": {
+				"type": "string"
+			},
+			"preset_name": {
+				"type": "string"
+			},
+			"preset_index": {
+				"type": "integer"
+			},
+			"path": {
+				"type": "string"
+			},
+			"debug": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"get_export_info": {
+		"required": [],
+		"properties": {}
+	},
+	"get_performance_monitors": {
+		"required": [],
+		"properties": {
+			"category": {
+				"type": "string"
+			}
+		}
+	},
+	"get_editor_performance": {
+		"required": [],
+		"properties": {}
+	},
+	"add_timer": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "Timer"
+			},
+			"wait_time": {
+				"type": "number",
+				"default": 1
+			},
+			"one_shot": {
+				"type": "boolean",
+				"default": false
+			},
+			"autostart": {
+				"type": "boolean",
+				"default": false
+			},
+			"process_callback": {
+				"type": "string",
+				"default": "idle"
+			}
+		}
+	},
+	"start_timer": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"stop_timer": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_tween": {
+		"required": [],
+		"properties": {
+			"target_node": {
+				"type": "string"
+			},
+			"duration": {
+				"type": "number",
+				"default": 1
+			},
+			"trans_type": {
+				"type": "string",
+				"default": "linear"
+			},
+			"ease_type": {
+				"type": "string",
+				"default": "in_out"
+			},
+			"sequence": {
+				"type": "array"
+			}
+		}
+	},
+	"tween_property": {
+		"required": [
+			"node_path",
+			"property",
+			"final_value"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"property": {
+				"type": "string"
+			},
+			"final_value": {
+				"type": "string"
+			},
+			"duration": {
+				"type": "number",
+				"default": 1
+			},
+			"trans_type": {
+				"type": "string",
+				"default": "linear"
+			},
+			"ease_type": {
+				"type": "string",
+				"default": "in_out"
+			}
+		}
+	},
+	"add_rich_text_label": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "RichTextLabel"
+			},
+			"bbcode_enabled": {
+				"type": "boolean",
+				"default": true
+			},
+			"fit_content": {
+				"type": "boolean",
+				"default": true
+			},
+			"scroll_active": {
+				"type": "boolean",
+				"default": false
+			},
+			"size": {
+				"type": "string"
+			},
+			"position": {
+				"type": "string"
+			},
+			"text": {
+				"type": "string"
+			}
+		}
+	},
+	"set_rich_text": {
+		"required": [
+			"node_path",
+			"text"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"text": {
+				"type": "string"
+			},
+			"parse_bbcode": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"append_rich_text": {
+		"required": [
+			"node_path",
+			"text"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"text": {
+				"type": "string"
+			}
+		}
+	},
+	"clear_rich_text": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"get_rich_text": {
+		"required": [
+			"node_path"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			}
+		}
+	},
+	"create_player_scene_2d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"texture": {
+				"type": "string"
+			},
+			"shape": {
+				"type": "string",
+				"default": "circle"
+			},
+			"radius": {
+				"type": "number",
+				"default": 16
+			},
+			"width": {
+				"type": "number"
+			},
+			"height": {
+				"type": "number"
+			}
+		}
+	},
+	"create_player_scene_3d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"mesh_type": {
+				"type": "string",
+				"default": "capsule"
+			},
+			"shape": {
+				"type": "string",
+				"default": "capsule"
+			},
+			"radius": {
+				"type": "number",
+				"default": 0.5
+			},
+			"height": {
+				"type": "number",
+				"default": 1.5
+			},
+			"size": {
+				"type": "string"
+			},
+			"spring_arm": {
+				"type": "boolean",
+				"default": true
+			},
+			"spring_length": {
+				"type": "number",
+				"default": 3
+			}
+		}
+	},
+	"create_ui_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"ui_type": {
+				"type": "string",
+				"default": "hud"
+			},
+			"title": {
+				"type": "string"
+			}
+		}
+	},
+	"create_level_scene_2d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"add_tilemap": {
+				"type": "boolean",
+				"default": true
+			},
+			"add_platforms": {
+				"type": "boolean",
+				"default": true
+			},
+			"spawn_position": {
+				"type": "string",
+				"default": "Vector2(100, 50)"
+			},
+			"level_size": {
+				"type": "string",
+				"default": "Vector2(800, 600)"
+			}
+		}
+	},
+	"create_level_scene_3d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"ground_size": {
+				"type": "string",
+				"default": "Vector2(20, 20)"
+			}
+		}
+	},
+	"create_enemy_scene_2d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"radius": {
+				"type": "number",
+				"default": 16
+			},
+			"detection_radius": {
+				"type": "number",
+				"default": 100
+			}
+		}
+	},
+	"create_enemy_scene_3d": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"radius": {
+				"type": "number",
+				"default": 0.5
+			},
+			"detection_radius": {
+				"type": "number",
+				"default": 5
+			}
+		}
+	},
+	"create_menu_scene": {
+		"required": [
+			"path"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"title": {
+				"type": "string",
+				"default": "Game Title"
+			}
+		}
+	},
+	"add_line2d": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "Line2D"
+			},
+			"width": {
+				"type": "number",
+				"default": 1
+			},
+			"color": {
+				"type": "string",
+				"default": "#ffffff"
+			},
+			"points": {
+				"type": "array"
+			},
+			"position": {
+				"type": "string"
+			}
+		}
+	},
+	"set_line2d_points": {
+		"required": [
+			"node_path",
+			"points"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"points": {
+				"type": "array"
+			}
+		}
+	},
+	"add_polygon2d": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "Polygon2D"
+			},
+			"color": {
+				"type": "string"
+			},
+			"points": {
+				"type": "array"
+			},
+			"position": {
+				"type": "string"
+			}
+		}
+	},
+	"set_polygon2d_points": {
+		"required": [
+			"node_path",
+			"points"
+		],
+		"properties": {
+			"node_path": {
+				"type": "string"
+			},
+			"points": {
+				"type": "array"
+			}
+		}
+	},
+	"add_curve2d": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"points": {
+				"type": "array"
+			}
+		}
+	},
+	"add_path2d": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "Path2D"
+			},
+			"points": {
+				"type": "array"
+			},
+			"position": {
+				"type": "string"
+			}
+		}
+	},
+	"add_path3d": {
+		"required": [],
+		"properties": {
+			"parent_path": {
+				"type": "string",
+				"default": "."
+			},
+			"name": {
+				"type": "string",
+				"default": "Path3D"
+			},
+			"points": {
+				"type": "array"
+			},
+			"position": {
+				"type": "string"
+			}
+		}
+	},
+	"set_breakpoint": {
+		"required": [
+			"path",
+			"line"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"line": {
+				"type": "integer"
+			}
+		}
+	},
+	"clear_breakpoint": {
+		"required": [
+			"path",
+			"line"
+		],
+		"properties": {
+			"path": {
+				"type": "string"
+			},
+			"line": {
+				"type": "integer"
+			}
+		}
+	},
+	"list_breakpoints": {
+		"required": [],
+		"properties": {}
+	},
+	"clear_all_breakpoints": {
+		"required": [],
+		"properties": {}
+	},
+	"import_texture": {
+		"required": [
+			"source_path"
+		],
+		"properties": {
+			"source_path": {
+				"type": "string"
+			},
+			"target_path": {
+				"type": "string"
+			},
+			"compress": {
+				"type": "boolean",
+				"default": true
+			},
+			"mipmaps": {
+				"type": "boolean",
+				"default": true
+			},
+			"filter": {
+				"type": "boolean",
+				"default": true
+			},
+			"repeat": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"create_texture_atlas": {
+		"required": [
+			"source",
+			"region_w",
+			"region_h",
+			"output_path"
+		],
+		"properties": {
+			"source": {
+				"type": "string"
+			},
+			"region_x": {
+				"type": "integer",
+				"default": 0
+			},
+			"region_y": {
+				"type": "integer",
+				"default": 0
+			},
+			"region_w": {
+				"type": "integer"
+			},
+			"region_h": {
+				"type": "integer"
+			},
+			"output_path": {
+				"type": "string"
+			},
+			"filter_clip": {
+				"type": "boolean",
+				"default": true
+			}
+		}
+	},
+	"configure_sprite_frames": {
+		"required": [
+			"texture_path",
+			"output_path",
+			"grid_width",
+			"grid_height",
+			"animations"
+		],
+		"properties": {
+			"texture_path": {
+				"type": "string"
+			},
+			"output_path": {
+				"type": "string"
+			},
+			"grid_width": {
+				"type": "integer"
+			},
+			"grid_height": {
+				"type": "integer"
+			},
+			"animations": {
+				"type": "array"
+			}
+		}
+	},
+	"configure_importer": {
+		"required": [
+			"file_path",
+			"options"
+		],
+		"properties": {
+			"file_path": {
+				"type": "string"
+			},
+			"importer": {
+				"type": "string"
+			},
+			"options": {
+				"type": "object"
+			}
+		}
+	},
+	"reimport_asset": {
+		"required": [
+			"file_path"
+		],
+		"properties": {
+			"file_path": {
+				"type": "string"
+			}
+		}
+	},
+	"import_3d_scene": {
+		"required": [
+			"source_path"
+		],
+		"properties": {
+			"source_path": {
+				"type": "string"
+			},
+			"target_dir": {
+				"type": "string",
+				"default": "res://assets/models/"
+			},
+			"generate_physics": {
+				"type": "boolean",
+				"default": false
+			},
+			"generate_lods": {
+				"type": "boolean",
+				"default": false
+			}
+		}
+	},
+	"reimport_all": {
+		"required": [],
+		"properties": {
+			"path": {
+				"type": "string",
+				"default": "res://"
+			}
+		}
+	}
+}

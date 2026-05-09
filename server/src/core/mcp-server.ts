@@ -36,6 +36,13 @@ export class GodotMcpServer {
     const port = await this.wsServer.findAvailablePort('mcp');
     console.error(`[MCP] WebSocket server started on port ${port}`);
 
+    // Set up auth token from environment
+    const token = process.env.GODOT_MCP_TOKEN;
+    if (token) {
+      this.wsServer.setAuthToken(token);
+      console.error(`[MCP] Auth token configured (${token.length} chars)`);
+    }
+
     // Set up log emitter so Godot notifications become MCP log messages
     this.wsServer.setLogEmitter(async (level, data) => {
       try {

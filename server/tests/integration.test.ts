@@ -12,13 +12,13 @@ describe('Godot MCP Pro Integration', () => {
   describe('MCP Server Startup', () => {
     it('should register all tools on startup', async () => {
       const tools = getAllTools();
-      expect(tools.length).toBe(216);
+      expect(tools.length).toBe(223);
     });
 
     it('should have tools in all expected categories', async () => {
       const tools = getAllTools();
       const categories = new Set(tools.map(t => t.category));
-      expect(categories.size).toBe(29);
+      expect(categories.size).toBe(31);
     });
   });
 
