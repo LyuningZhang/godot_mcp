@@ -168,35 +168,53 @@ func _get_debugger() -> Node:
 
 func _collect_debugger_errors() -> Array:
 	var errors: Array = []
-	var debugger := _get_debugger()
-	if debugger == null:
-		return errors
 
-	for child in debugger.get_children():
-		if child is TabContainer:
-			for tab_idx in (child as TabContainer).get_tab_count():
-				var tab := (child as TabContainer).get_tab_control(tab_idx)
-				if tab is VBoxContainer and tab.name.begins_with("Errors"):
-					for vchild in tab.get_children():
-						if vchild is Tree:
-							var root_item := (vchild as Tree).get_root()
-							if root_item:
-								var item := root_item.get_first_child()
-								while item:
-									var entry := {
-										"error": item.get_text(0).strip_edges(),
-										"source": item.get_text(1).strip_edges(),
-									}
-									var sub_items: Array = []
-									var sub := item.get_first_child()
-									while sub:
-										sub_items.append(sub.get_text(0).strip_edges())
-										sub = sub.get_next()
-									if not sub_items.is_empty():
-										entry["stack"] = sub_items
-									errors.append(entry)
-									item = item.get_next()
-						break
+	# 1. Collect from debugger Errors tab (runtime errors)
+	var debugger := _get_debugger()
+	if debugger:
+		for child in debugger.get_children():
+			if child is TabContainer:
+				for tab_idx in (child as TabContainer).get_tab_count():
+					var tab := (child as TabContainer).get_tab_control(tab_idx)
+					if tab is VBoxContainer and tab.name.begins_with("Errors"):
+						for vchild in tab.get_children():
+							if vchild is Tree:
+								var root_item := (vchild as Tree).get_root()
+								if root_item:
+									var item := root_item.get_first_child()
+									while item:
+										var entry := {
+											"error": item.get_text(0).strip_edges(),
+											"source": item.get_text(1).strip_edges(),
+										}
+										var sub_items: Array = []
+										var sub := item.get_first_child()
+										while sub:
+											sub_items.append(sub.get_text(0).strip_edges())
+											sub = sub.get_next()
+										if not sub_items.is_empty():
+											entry["stack"] = sub_items
+										errors.append(entry)
+										item = item.get_next()
+							break
+
+	# 2. Also check Output panel for runtime errors not in debugger
+	var base: Control = EditorInterface.get_base_control()
+	var output_node := base.find_child("Output", true, false)
+	if output_node:
+		for c in output_node.get_children():
+			if c is RichTextLabel:
+				var content: String = (c as RichTextLabel).get_parsed_text()
+				var lines := content.split("\n")
+				var start: int = maxi(0, lines.size() - 30)
+				for i in range(start, lines.size()):
+					var line: String = lines[i].strip_edges()
+					if line.is_empty():
+						continue
+					if line.contains("ERROR") or line.contains("SCRIPT ERROR") or line.contains("Parse Error"):
+						errors.append({"error": line, "source": "Output"})
+				break
+
 	return errors
 
 

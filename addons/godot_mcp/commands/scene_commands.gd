@@ -191,16 +191,22 @@ func _play_scene(params: Dictionary) -> Dictionary:
 			ei.play_custom_scene(mode)
 
 	if watch:
-		# Wait for game to initialize, then check for startup crashes
-		await get_tree().create_timer(1.0).timeout
+		# Wait for game to initialize, then check for startup crashes AND runtime errors
+		await get_tree().create_timer(1.5).timeout
+		var errors: Array = editor_plugin._collect_debugger_errors()
 		if not ei.is_playing_scene():
-			var errors: Array = editor_plugin._collect_debugger_errors()
 			return success({
 				"playing": false,
 				"crashed_on_start": true,
 				"errors": errors,
 			})
-		return success({"playing": true, "startup_ok": true, "mode": mode})
+		return success({
+			"playing": true,
+			"startup_ok": true,
+			"mode": mode,
+			"errors": errors,
+			"error_count": errors.size(),
+		})
 
 	return success({"playing": true, "mode": mode})
 
